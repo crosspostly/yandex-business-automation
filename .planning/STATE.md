@@ -3,7 +3,7 @@
 **Updated:** 2026-08-03
 **Project:** Yandex Business automation (Playwright + stealth, `orgId=139964443366` Клубика, НН)
 **Active branch:** main
-**Last commit:** 08cd6c7 `feat: implement DeepSemanticAgent for natural search query generation`
+**Last commit:** d660154 `docs: mark P1 done in coverage maps, add function catalog entries`
 
 ---
 
@@ -18,6 +18,36 @@
 3. **Graphify knowledge graph** — extract через `MiniMax-M2.7-highspeed`: **616 узлов, 706 рёбер, 120 сообществ** (обновлено `graphify update .` после добавления скриптов), $0.055. Артефакты в `graphify-out/` (gitignored). GRAPHIFY_ANALYSIS.md.
 4. **Cabinet deep scan** — drill-down сканер `_scan_cabinet_deep.ts` прошёл по 12 секциям × клики в "Создать/Добавить" + первый существующий элемент. CABINET_COVERAGE_MAP.md + TEST_PLAN_NEW_METHODS.md.
 5. **End-of-session closeout** (этот шаг) — `STATE.md`, `handoff.md`, .gitignore, логические коммиты.
+
+### 2026-08-03b: реализация P1 методов (после аудита)
+
+После честного ответа «нет, покрыто только 37%» — реализовал 7 P1 методов из `CABINET_COVERAGE_MAP.md` §5 в `src/YandexBusinessClient.ts`. Engine 1015 → 1291 строк (+276).
+
+**Что добавлено:**
+- `setWebsite(url)` — URL validation + write
+- `updateAccessibility(map)` — 7 фич Доступности через `updateFeatures` + маппинг friendly keys → `feature-name`
+- `setI18nName(map)` — 7 кнопок «На английском» ... «На иврите»
+- `setShortName(name)` — auto-truncate до 25 chars
+- `setCurrency(currency)` — RUB/USD/EUR через `ya-business-select-button`
+- `extractPromoWidgets()` — read-only iframe rating-badge + theme
+- `extractMapEmbed()` — read-only map-widget iframe
+
+**Тесты:**
+- Sandbox `scripts/_verify.ts`: **18/18 passed** (было 14/14, +4 новых)
+- Live read-only `scripts/_verify_p1.ts`: **6/6 passed**
+- Live write DRY_RUN `scripts/_verify_p1_write.ts`: **5/5 passed**
+
+**Документация обновлена:**
+- `FUNCTION_CATALOG.md` — добавлена секция «P1 методы» с таблицей всех 7 методов и маппингом keys → feature-name / language code
+- `COVERAGE_AUDIT.md` — 37% → 52% (~47 из ~91 поля)
+- `CABINET_COVERAGE_MAP.md` — P1 отмечен как ✅ DONE, остаётся P2 (8 методов)
+- `VERIFICATION_REPORT.md` — добавлена §8 с таблицей новых методов и тестов
+
+**Коммиты (4 логических):**
+- `d50ec23 feat(engine): add 7 P1 methods for cabinet field coverage`
+- `511a819 test(verify): add 4 sandbox tests for P1 methods`
+- `a0185c2 test(p1): add live read-only and write DRY_RUN verification`
+- `d660154 docs: mark P1 done in coverage maps, add function catalog entries`
 
 **Артефакты в репо:**
 
@@ -43,23 +73,28 @@
 
 **Прямо сейчас (порекомендовано):**
 
-1. **Реализовать P1 из CABINET_COVERAGE_MAP.md §5:**
-   - `extractPromoWidgets()` — read-only, 30 мин
-   - `extractMapEmbed()` — read-only, 20 мин
-   - `setWebsite(url)` — write, 30 мин
-   - `updateAccessibility(map)` — write, 20 мин
-   - `setI18nName(map)` — write, 30 мин
+✅ **P1 выполнен** (7 методов, ~2 часа). Покрытие 37% → 52%.
 
-   Всего ~2-3 часа → +5 методов, покрытие 8/12 → 11/12 разделов.
+1. **Реализовать P2 из CABINET_COVERAGE_MAP.md §5:**
+   - `setHolidays()` — динамические строки, 1 час
+   - `updateMarketingFeatures()` — 14 фич, проверить в проде, 1 час
+   - `updateBasicFeatures()` — Животные, Юр.инфо, 30 мин
+   - `updateToggles()` — 3 toggle, 30 мин
+   - `setRubrics()` — autocomplete, 1.5 часа
+   - `setSchedule()` — multi-mode UI, 1 час
+   - `setAddressComment()` — простое поле, 15 мин
+   - `getRatingHistory()` — read-only аналитика, 1 час
+
+   Всего ~6 часов → +8 методов, покрытие 52% → ~75%.
 
 2. **Drill-down по фото-карточке** — найти dropdown категории для `categorizePhoto()`. Без этого метод не имеет точного селектора.
 
 3. **Починить `syncFAQ()`** — найти куда переехал FAQ (URL `/edit/faq/` → 404).
 
-**После P1:**
+**После P2:**
 
-4. `scripts/run.ts` дополнить вызовами новых методов → следующий prod-цикл должен показать 11/11 PASS.
-5. `_verify.ts` дополнить coverage-проверками (см. TEST_PLAN_NEW_METHODS.md §Smoke-test runner).
+4. `scripts/run.ts` дополнить вызовами новых методов → следующий prod-цикл должен показать ~10/11 PASS.
+5. `_verify.ts` дополнить coverage-проверками.
 6. Обновить `PROD_RUN_REPORT.md` после live-цикла.
 
 ---

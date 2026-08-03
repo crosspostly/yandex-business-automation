@@ -208,3 +208,58 @@ npx tsx scripts/sync-faq.ts
 - Only blocking issue is a **data state gap** (missing assets), remedied by one command.
 
 **Operational recommendation:** run `npx tsx scripts/generate-assets-all.ts` once before the next full sync, then proceed with the production scripts per the maintenance tier in `TASK_SCHEDULE.md`.
+
+---
+
+## 8. P1 expansion — 7 new methods (2026-08-03)
+
+After the verification above, **7 new P1 methods** were added to `src/YandexBusinessClient.ts` to close coverage gaps surfaced in `COVERAGE_AUDIT.md` / `CABINET_COVERAGE_MAP.md`. Engine grew 1015 → 1291 lines (+276).
+
+### New methods (engine entry points)
+
+| Method | Lines (≈) | What it does | Tested |
+|---|---|---|---|
+| `setWebsite(url)` | 1018–1041 | URL validation (`/^https?:\/\//`) + `fillAndVerify('website', url)` + Save | Sandbox + live DRY_RUN |
+| `updateAccessibility(map)` | 1047–1078 | 7 friendly keys → `feature-name` → `updateFeatures` delegation | Sandbox |
+| `setI18nName(map)` | 1084–1126 | 7 buttons `На английском`...`На иврите` → inline input → Save | Live DRY_RUN |
+| `setShortName(name)` | 1132–1157 | Auto-truncate to 25 chars + Save | Sandbox + live DRY_RUN |
+| `setCurrency(currency)` | 1163–1189 | RUB/USD/EUR via `ya-business-select-button` | Live DRY_RUN |
+| `extractPromoWidgets()` | 1194–1217 | Read-only: 2 textarea `<iframe ...rating-badge>` + theme | Live |
+| `extractMapEmbed()` | 1223–1245 | Read-only: `iframe[src*="map-widget"]` from /edit/tools/ | Live |
+
+### Updated test counts
+
+| Suite | Was | Now | File |
+|---|---:|---:|---|
+| Sandbox (`scripts/_verify.ts`) | 14/14 ✅ | **18/18 ✅** | `scripts/_verify.ts` |
+| Live read-only (`scripts/_verify_p1.ts`) | — | **6/6 ✅** | `scripts/_verify_p1.ts` |
+| Live write DRY_RUN (`scripts/_verify_p1_write.ts`) | — | **5/5 ✅** | `scripts/_verify_p1_write.ts` |
+
+### Coverage progression
+
+| Stage | Fields covered | Coverage |
+|---|---:|---:|
+| Before P1 | ~34 / ~91 | **~37%** |
+| After P1 | **~47 / ~91** | **~52%** |
+
+### Known limitations
+
+- `setI18nName` inline-input selector (`input[type="text"]:visible`) is fragile if the form reorders dynamically; backup plan: explicit `placeholder` / `name` selectors if it fails.
+- `setCurrency` dropdown options may move under different role wrappers (currently checks `[role="option"]` and `.ya-business-select-option`).
+- `updateAccessibility` was tested via mocked `updateFeatures` — production click on radio labels (Есть/Нет/доступно/...) verified in `scripts/_probe_radio.ts` + `scripts/_probe_acc.ts`.
+
+### Run the P1 verification
+
+```bash
+# Sandbox (after engine changes)
+npx tsx scripts/_verify.ts
+# → 18/18 passed
+
+# Live read-only (real cabinet, real cookies)
+npx tsx scripts/_verify_p1.ts
+# → 6/6 passed
+
+# Live write (DRY_RUN, real navigation but no save)
+npx tsx scripts/_verify_p1_write.ts
+# → 5/5 passed
+```
