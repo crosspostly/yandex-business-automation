@@ -2,6 +2,7 @@ node_modules/
 dist/
 cookies/*.json
 data/*.png
+data/*_geo.jpg
 .env
 data/organization.json
 
