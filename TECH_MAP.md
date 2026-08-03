@@ -212,6 +212,42 @@ const orgId = process.env.YANDEX_ORG_ID || '139964443366';
 
 Использование: нигде в скриптах нет, но `WordstatKeywordAgent` ссылается на интерфейс `KeywordResult` — это единственная cross-file зависимость.
 
+### `src/ReviewAnalyzer.ts` + `src/ReviewResponseGenerator.ts` (NEW 2026-08-03b)
+
+**Бизнес-фича:** LLM-pipeline для ответов на отзывы в тональности бренда. Документация: [`docs/REVIEW_RESPONSE.md`](docs/REVIEW_RESPONSE.md).
+
+#### ReviewAnalyzer
+- **analyzeHeuristic(raw)** — token-based keyword classification (6 типов: praise, negative, mixed, question, neutral, spam). Без substring-ловушек (важно: «вкусно» содержит «но»).
+- **analyzeWithLLM(raw, brandVoice)** — OpenAI-compatible API call (MiniMax), JSON-structured output, fallback на heuristic.
+- **analyzeBatch(reviews, options)** — batch с авто-LLM для `confidence < 0.5`.
+
+#### ReviewResponseGenerator
+- **brand_voice.json** — конфиг: voice_summary, voice_attributes, forbidden_phrases, preferred_phrases, signature, response_strategy (по типу), llm_settings, human_in_the_loop.
+- **review_examples.json** — few-shot (2-3 на тип).
+- **buildSystemPrompt()** — без forbidden_phrases (LLM регургитирует); с preferred_phrases, signature, length rules, strategy.
+- **buildUserPrompt()** — инжектит few-shot + review + rating.
+- **generate(analysis, originalText, rating)** — цикл 0..maxRetries, каждый retry со строгим промптом.
+- **postProcess(text)** — strip `<think>...</think>` (M2.7-highspeed leak), code fences, префиксы; truncate до max_length по последнему пробелу; добавить signature.
+- **validate(text)** — length / no banned phrases / has signature.
+
+#### LLM provider setup
+```bash
+# ~/.graphify-minimax.env (создать один раз)
+unset GEMINI_API_KEY
+unset ANTHROPIC_API_KEY
+export OPENAI_BASE_URL="https://api.minimax.io/v1"
+export OPENAI_API_KEY="sk-cp-..."
+export OPENAI_MODEL="MiniMax-M3"
+
+# Запуск:
+source ~/.graphify-minimax.env
+npx tsx scripts/auto-respond-reviews.ts --dry-run
+```
+
+Подробности по моделям: skill `~/.agents/skills/graphify-minimax/SKILL.md`.
+- M2.7-highspeed: bulk, быстрый, без thinking-overhead
+- M3: для сложных negative-отзывов (low confidence)
+
 ---
 
 ## 9. Networking и API стратегия

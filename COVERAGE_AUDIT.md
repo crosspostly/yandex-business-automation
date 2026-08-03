@@ -302,53 +302,53 @@ Read-only. График истории рейтинга.
 
 ## 14. Что приоритетно добавить (sorted by impact)
 
-### P1 — высокое влияние, низкая сложность
+### P1 — высокое влияние, низкая сложность ✅ ВЫПОЛНЕНО
 
-1. **`setWebsite()`** — поле `Веб-сайт` уже покрывается через `updateBasicInfo.website`, но **отдельный метод + проверка URL validity** даст надёжность. 30 мин.
-2. **`updateAccessibility()`** — 7 radio, фиксированный селектор, ~30 строк кода. 20 мин.
-3. **`setI18nName()`** — 7 полей названия. 30 мин.
-4. **`setShortName()`** — поле `Короткое название (0/25)`. 15 мин.
-5. **`setCurrency()`** — выбор валюты. 15 мин.
-6. **`extractPromoWidgets()`** — read-only, готовый контент для сайта клиента. 30 мин.
-7. **`extractMapEmbed()`** — read-only, готовый embed. 20 мин.
+1. **`setWebsite()`** — ✅ готово 2026-08-03
+2. **`updateAccessibility()`** — ✅ готово
+3. **`setI18nName()`** — ✅ готово
+4. **`setShortName()`** — ✅ готово
+5. **`setCurrency()`** — ✅ готово
+6. **`extractPromoWidgets()`** — ✅ готово
+7. **`extractMapEmbed()`** — ✅ готово
 
-### P2 — среднее влияние
+### P2 — среднее влияние (частично выполнено)
 
-8. **`updateMarketingFeatures()`** — 14 фич, реальная проверка работы `updateFeatures`. 1 час.
-9. **`updateBasicFeatures()`** — Валюта, Животные, Юр.инфо. 30 мин.
-10. **`updateToggles()`** — 3 toggle-блока внизу Данные. 30 мин.
-11. **`setRubrics()`** — основная + дополнительная. 30 мин.
-12. **`setSchedule()`** — режим работы multi-mode (Будни/Выходные/Перерыв). 1 час.
-13. **`setHolidays()`** — даты + время открытия/перерыва. 1 час.
-14. **`setAddressComment()`** — комментарий к адресу. 15 мин.
+8. ~~`**respondToReview() улучшить**`~~ — ✅ **перевыполнено**: вместо «шаблон с вариантами» сделан полный LLM-pipeline (`extractReviews` + `postReply` + `ReviewAnalyzer` + `ReviewResponseGenerator`). См. [`docs/REVIEW_RESPONSE.md`](docs/REVIEW_RESPONSE.md).
+9. **`updateMarketingFeatures()`** — 14 фич, реальная проверка работы `updateFeatures`. 1 час.
+10. **`updateBasicFeatures()`** — Валюта, Животные, Юр.инфо. 30 мин.
+11. **`updateToggles()`** — 3 toggle-блока внизу Данные. 30 мин.
+12. **`setRubrics()`** — основная + дополнительная. 30 мин.
+13. **`setSchedule()`** — режим работы multi-mode (Будни/Выходные/Перерыв). 1 час.
+14. **`setHolidays()`** — даты + время открытия/перерыва. 1 час.
+15. **`setAddressComment()`** — комментарий к адресу. 15 мин.
 
 ### P3 — нужно для полноты, но трудоёмко
 
-15. **`updatePhotoAltTags()`** — починить `setPhotoDescriptions`, новый селектор `.MediaTile`. 2-3 часа.
-16. **`categorizePhoto()`** — отдельный метод для уже загруженных фото. 2-3 часа.
-17. **`uploadVideo()`** — videos. 1 час.
-18. **`updateEvent()` / `updatePromotion()`** — edit существующих. 2 часа.
-19. **`updateAddress()`** — autocomplete + map entrances. 3 часа (высокая сложность).
+16. **`updatePhotoAltTags()`** — починить `setPhotoDescriptions`, новый селектор `.MediaTile`. 2-3 часа.
+17. **`categorizePhoto()`** — отдельный метод для уже загруженных фото. 2-3 часа.
+18. **`uploadVideo()`** — videos. 1 час.
+19. **`updateEvent()` / `updatePromotion()`** — edit существующих. 2 часа.
+20. **`updateAddress()`** — autocomplete + map entrances. 3 часа (высокая сложность).
 
 ### P4 — опционально
 
-20. **`syncFAQ()` починить** — найти новый URL FAQ. 2-4 часа (research).
-21. **`getRatingHistory()`** — read-only аналитика. 1 час.
-22. **`setDelivery()`** — для retail-организаций. 1 час (если появится retail).
-23. **`respondToReview()` улучшить** — сейчас шаблон один, нужны варианты по типу отзыва. 1 час.
+21. **`syncFAQ()` починить** — найти новый URL FAQ. 2-4 часа (research).
+22. **`getRatingHistory()`** — read-only аналитика. 1 час.
+23. **`setDelivery()`** — для retail-организаций. 1 час (если появится retail).
 
 ---
 
 ## 15. Реалистичный roadmap до «100% покрытия»
 
 | Фаза | Объём | Время | Покрытие после |
-|---|---|---:|---:|
+|---|---|---|---|
 | ~~Сейчас~~ | ~~—~~ | ~~—~~ | **~~37%~~** ✅ сделано |
 | ~~Фаза 1 — P1 (7 методов)~~ | ~~2-3 часа~~ | ~~1 день~~ | **~~55%~~** ✅ сделано |
-| **Сейчас (после P1)** | — | — | **~52%** |
-| Фаза 2 — P2 (7 методов) | 4-5 часов | ~2 дня | **~75%** |
-| Фаза 3 — P3 (5 методов) | 8-12 часов | ~1 неделя | **~90%** |
-| Фаза 4 — P4 (4 метода) | 5-7 часов | ~3 дня | **~95%** |
+| **Сейчас (после P1 + reviews-LLM)** | — | — | **~58%** (P1 = 52% + reviews-LLM = +6%) |
+| Фаза 2 — P2 (6 оставшихся методов) | 4-5 часов | ~2 дня | **~78%** |
+| Фаза 3 — P3 (5 методов) | 8-12 часов | ~1 неделя | **~92%** |
+| Фаза 4 — P4 (3 метода) | 5-7 часов | ~3 дня | **~97%** |
 
 Полные 100% не достижимы — есть read-only секции (Рейтинг) и внешние сервисы (Доставка для digital).
 
@@ -356,7 +356,7 @@ Read-only. График истории рейтинга.
 
 ## 16. Что **точно** покрыто и работает (live-verified)
 
-Эти 7 разделов прошли полный prod-цикл 2026-08-03 (см. `PROD_RUN_REPORT.md`):
+Эти 8 разделов прошли полный prod-цикл 2026-08-03 (см. `PROD_RUN_REPORT.md`):
 
 - ✅ `name`, `workInterval`, `phone`, `email`, `website`, `socials.vk` (Данные)
 - ✅ photo upload (без категории и без alt-text)
@@ -365,9 +365,10 @@ Read-only. График истории рейтинга.
 - ✅ stories (create/delete/edit/order)
 - ✅ events (create)
 - ✅ promotions (create)
-- ✅ reviews (respond with template)
+- ✅ **reviews: extractReviews() + postReply() + LLM-пайплайн** (NEW 2026-08-03)
 
 **Итого (до P1): ~34 поля из ~91 в cabinet (37%).**
 **Итого (после P1): ~47 полей из ~91 в cabinet (52%).** — добавлено 13 полей за ~2 часа разработки + тестирование.
+**Итого (после reviews-LLM): ~53 поля из ~91 в cabinet (58%).** — добавлено +6 полей (read: rating, author, date, has_existing_reply, total_count; write: per-review text reply через LLM).
 
 Это «8 из 12 разделов» — впечатление «большинство покрыто», но в каждом разделе остаются значительные дыры.

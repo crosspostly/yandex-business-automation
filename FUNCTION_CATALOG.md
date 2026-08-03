@@ -124,7 +124,30 @@
 
 | Функция | Строки | Что делает |
 |---|---|---|
-| `respondToReviews(template)` | 1000–1012 | На `…/p/edit/reviews/`, ищет `.ReviewItem:not(:has(.ReviewItem-Reply))`, для первого без ответа кликает «Ответить», `textarea.fill(template)`, «Отправить» |
+| `respondToReviews(template)` (deprecated) | 1000–1112 | Legacy. Идёт на `…/p/edit/reviews/`, ищет `.Review`, итерирует **все** (исправлен баг `Math.min(count, 1)`), для каждого без `.BusinessResponse` fill в `.BusinessResponseDraft-Textarea`. Dry-run по умолчанию. **Используется только как fallback**; рекомендуется `extractReviews` + LLM-пайплайн (см. P2 методы ниже). |
+| `extractReviews()` | 1015-1075 | Read-only. На `…/p/edit/reviews/`, scroll 5x для lazy-load, собирает `.Review` × {id, text, author, date, rating (heuristic), has_existing_reply}. Возвращает `{ reviews: RawReview[], total_count: number\|null }`. **Реальные селекторы** (verified 2026-08-03 live-сканом): `.Review`, `.Review-Text`, `.Review-UserName`, `.Review-Date`, `.BusinessResponse`, `.ReviewsPage-HeadingReviewsCount`. |
+| `postReply(reviewIndex, text)` | 1077-1107 | Write. Скроллит к `.Review.nth(i)`, заполняет `.BusinessResponseDraft-Textarea`, кликает `.BusinessResponseDraft-SendButton`. Dry-run = return ok без клика. **Заменяет ручной ввод через LLM-pipeline.** |
+| `RawReview` interface | 25-32 | { id, text, rating?, author?, date?, has_existing_reply } |
+| `ReplyResult` interface | 34-39 | { ok, review_id, dry_run, text?, error? } |
+
+### P2 методы — Auto-Response на отзывы (добавлены 2026-08-03b, +445 строк в src/, +1 файл docs/)
+
+Бизнес-фича: вместо шаблона — LLM-генерация ответа в тональности бренда. Подробнее: [`docs/REVIEW_RESPONSE.md`](docs/REVIEW_RESPONSE.md).
+
+| Функция | Строки | Что делает |
+|---|---|---|
+| `ReviewAnalyzer.analyzeHeuristic(raw)` | src/ReviewAnalyzer.ts:74 | Token-based keyword match (избегает substring-ловушек типа «вкусно» содержит «но»). Возвращает `{sentiment, type, topics, confidence, is_spam, suggested_strategy, reasoning}`. **8 типов**: praise, constructive_criticism, negative, question, neutral, spam. |
+| `ReviewAnalyzer.analyzeWithLLM(raw, brandVoice)` | src/ReviewAnalyzer.ts:140 | LLM-классификатор через MiniMax API. JSON-structured output, fallback на heuristic при ошибке. |
+| `ReviewAnalyzer.analyzeBatch(reviews, options)` | src/ReviewAnalyzer.ts:194 | Batch с автоматическим LLM-fallback для `confidence < 0.5`. |
+| `ReviewResponseGenerator.fromDefaults(dataDir)` | src/ReviewResponseGenerator.ts:104 | Загружает `brand_voice.json` + `review_examples.json` из `data/`. |
+| `ReviewResponseGenerator.generate(analysis, originalText, rating)` | src/ReviewResponseGenerator.ts:248 | Полный цикл: prompt → LLM → post-process (strip `<think>` + truncate + signature) → validate → retry. 3 попытки со строгим промптом. |
+| `scripts/auto-respond-reviews.ts` | scripts/ | Orchestrator: extract → analyze → generate → save drafts → decide (auto_send / human_review / mark_spam) → опционально post. Поддерживает `--dry-run` / `--send-approved` / `--use-llm` / `--max N`. |
+| `scripts/_verify_p2_reviews.ts` | scripts/ | 37 sandbox-тестов (pure logic, no network, no LLM). **37/37 passed**. |
+| `scripts/_verify_p2_reviews_live.ts` | scripts/ | 8 live DRY_RUN-тестов против org 139964443366. **8/8 passed**. |
+| `scripts/_test_llm_pipeline.ts` | scripts/ | End-to-end демо: показывает heuristic + LLM-генерацию + validation для каждого отзыва в кабинете. |
+| `data/brand_voice.json` | data/ | Конфиг бренда: voice_summary, voice_attributes, forbidden_phrases, preferred_phrases, signature, response_strategy (по типу), llm_settings (model, temperature, max_tokens, max_retries, validation), human_in_the_loop (auto_send / approval_required). |
+| `data/review_examples.json` | data/ | Few-shot примеры: по 2-3 на тип (praise, negative, mixed, question, neutral). Используются в user-prompt. |
+| `data/review_drafts/` | data/ | Каждый unreplied review → `data/review_drafts/{id}.json` с full context для human review. |
 
 ### P1 методы (добавлены 2026-08-03, +276 строк)
 

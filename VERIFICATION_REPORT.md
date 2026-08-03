@@ -263,3 +263,70 @@ npx tsx scripts/_verify_p1.ts
 npx tsx scripts/_verify_p1_write.ts
 # → 5/5 passed
 ```
+
+---
+
+## §9. P2 Phase 1 — Auto-Response to Reviews (added 2026-08-03b)
+
+**Бизнес-фича:** вместо примитивного `respondToReviews(template)` — полный LLM-pipeline для ответов на отзывы в тональности бренда, с human-in-the-loop для негативных.
+
+**Новые компоненты:**
+
+| Файл | Назначение |
+|---|---|
+| `src/ReviewAnalyzer.ts` (~250 строк) | Эвристика + LLM-классификатор (sentiment / type / topics) |
+| `src/ReviewResponseGenerator.ts` (~310 строк) | LLM-генератор + post-processing + validation + retry |
+| `src/YandexBusinessClient.ts` (методы `extractReviews` + `postReply`) | Read/write на `/edit/reviews/` с **реальными** селекторами (verified live-сканом) |
+| `scripts/auto-respond-reviews.ts` (~150 строк) | Orchestrator: extract → analyze → generate → save drafts → decide |
+| `scripts/_verify_p2_reviews.ts` (37 тестов) | Sandbox (pure logic, no network, no LLM) |
+| `scripts/_verify_p2_reviews_live.ts` (8 тестов) | Live DRY_RUN против org 139964443366 |
+| `scripts/_test_llm_pipeline.ts` | End-to-end демо: реальный отзыв + LLM-генерация |
+| `data/brand_voice.json` | Тональность, forbidden phrases, signature, strategy, llm_settings, hitl |
+| `data/review_examples.json` | Few-shot примеры по 5 типам |
+| `docs/REVIEW_RESPONSE.md` | Полный pipeline (архитектура, конфигурация, использование, edge cases) |
+
+**Тесты:**
+
+| Test | Coverage | Result |
+|---|---|---|
+| Sandbox `_verify_p2_reviews.ts` | heuristic + validation + prompt construction | **37/37 ✅** |
+| Live DRY_RUN `_verify_p2_reviews_live.ts` | real cabinet selectors + dryRun semantics | **8/8 ✅** |
+| End-to-end LLM `_test_llm_pipeline.ts` | real review + MiniMax-M2.7-highspeed + validation | **1/1 ✅** (сгенерирован «Спасибо, что были! Рады, что всё понравилось. Ждём вас снова — будет ещё лучше. — Команда Клубики») |
+| Original sandbox `_verify.ts` | regression check | **18/18 ✅** |
+
+**Селекторы (live-verified 2026-08-03):**
+- Read: `.Review`, `.Review-Text`, `.Review-UserName`, `.Review-Date`, `.BusinessResponse`, `[class*="Rating"]`, `.ReviewsPage-HeadingReviewsCount`
+- Write: `.BusinessResponseDraft-Textarea`, `.BusinessResponseDraft-SendButton`
+- **Legacy `.ReviewItem` — устарел, не существует в текущем кабинете** (был баг в `respondToReviews`)
+
+**LLM settings:**
+- Default model: `MiniMax-M2.7-highspeed` (bulk, быстрый)
+- Complex model: `MiniMax-M3` (negative + low confidence)
+- Temperature: 0.4 (снижается с retry)
+- max_tokens: 250 (ограничение для коротких ответов)
+- max_retries: 2 (со строгим промптом)
+
+**Validation:**
+- Length 60–400 chars (лимит enforced в post-process через truncate)
+- No banned phrases (forbidden_phrases проверяются)
+- Signature required (дописывается, если отсутствует)
+- Post-process strip: `<think>...</think>` (M2.7-highspeed генерирует thinking blocks), ``` ```code``` ``` fences, префиксы
+
+**Human-in-the-loop:**
+- `auto_send_for: ["praise"]` — только для хвалебных отзывов, прошедших validation
+- `approval_required_for: ["negative", "constructive_criticism"]` — для human review
+- `mark_spam` — без ответа
+- Все drafts сохраняются в `data/review_drafts/{id}.json` для аудита
+
+**Cost (по LLM-тесту):**
+- 1 review, 1 attempt, 1380 prompt tokens + 201 completion tokens ≈ $0.0004
+- 100 reviews/day ≈ $0.04/day ≈ $1.20/month
+- С учётом retries (avg 1.3x) и LLM classify для ambiguous ≈ $2/month на 100 reviews/day
+
+**Coverage progression:**
+
+| Stage | Fields covered | Coverage |
+|---|---:|---:|
+| Before P1 | ~34 / ~91 | **~37%** |
+| After P1 | ~47 / ~91 | **~52%** |
+| After P2-1 (auto-respond) | **~53 / ~91** | **~58%** |
