@@ -126,6 +126,43 @@
 |---|---|---|
 | `respondToReviews(template)` | 1000–1012 | На `…/p/edit/reviews/`, ищет `.ReviewItem:not(:has(.ReviewItem-Reply))`, для первого без ответа кликает «Ответить», `textarea.fill(template)`, «Отправить» |
 
+### P1 методы (добавлены 2026-08-03, +276 строк)
+
+Явные entry-points для полей, которые `updateBasicInfo`/`updateFeatures` обрабатывали только косвенно или не обрабатывали вообще. Каждый метод имеет dry-run guard и прошёл live DRY_RUN против org 139964443366.
+
+| Функция | Что делает | Покрытое поле cabinet |
+|---|---|---|
+| `setWebsite(url)` | Валидация URL (`/^https?:\/\//`) + `fillAndVerify('website', url)` + Сохранить | `Веб-сайт` |
+| `updateAccessibility(map)` | Переводит friendly-keys → `feature-name` атрибуты (`parking_disabled`, `wheelchair_access`, `toilet_for_disabled`, `call_button`, `elevator_wheelchair_accessible`, `ramp`, `wheelchair_accessible_vocabulary`) и делегирует в `updateFeatures` | 7 фич «Доступность» |
+| `setI18nName(map)` | Для каждой из 7 кнопок (`На английском` ... `На иврите`) кликает, находит появившийся input, печатает, Tab, в конце — Сохранить | 7 полей названия |
+| `setShortName(name)` | Auto-truncate до 25 chars + `Короткое название` input + Сохранить | `Короткое название (0/25)` |
+| `setCurrency(currency)` | Кликает по `ya-business-select-button:has-text(...)`, выбирает из dropdown, Сохранить | `Валюта` (RUB/USD/EUR) |
+| `extractPromoWidgets()` | Читает 2 textarea с `<iframe ...rating-badge>` (light + dark) + radio темы | `Промоматериалы` — 5 полей |
+| `extractMapEmbed()` | Ищет `iframe[src*="map-widget"]` + проверяет наличие кнопки «Конструктор карт» | `Карта на сайт` — embed iframe |
+
+**Friendly keys для `updateAccessibility`:**
+- `parking` → `parking_disabled`
+- `entrance` → `wheelchair_access`
+- `toilet` → `toilet_for_disabled`
+- `callButton` → `call_button`
+- `elevator` → `elevator_wheelchair_accessible`
+- `ramp` → `ramp`
+- `indoor` → `wheelchair_accessible_vocabulary`
+
+Значения: `'yes'` / `'no'` / `'partial'`. Маппинг в cabinet values:
+- 2-state (parking/toilet/callButton/elevator/ramp): `yes` → `Есть`, `no` → `Нет`
+- 3-state (entrance): `yes` → `доступно`, `no` → `недоступно`
+- 3-state (indoor): `yes` → `доступно`, `partial` → `частично доступно`, `no` → `недоступно`
+
+**Языковые коды для `setI18nName`:**
+- `en` → «На английском»
+- `be` → «На белорусском»
+- `kk` → «На казахском»
+- `tr` → «На турецком»
+- `uz` → «На узбекском»
+- `ar` → «На арабском»
+- `he` → «На иврите»
+
 ### Типы данных (interfaces)
 
 ```ts
