@@ -1,0 +1,108 @@
+◇ injected env (1) from .env // tip: ⌘ suppress logs { quiet: true }
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos
+📊 Photos page structure:
+[
+  {
+    "type": "logo-panorama",
+    "title": "Логотип",
+    "count": ""
+  },
+  {
+    "title": "Фотографии без категории∙4",
+    "count": "4"
+  },
+  {
+    "type": "video",
+    "title": "Видео",
+    "count": ""
+  },
+  {
+    "type": "services",
+    "title": "Услуги",
+    "count": ""
+  },
+  {
+    "type": "enter",
+    "title": "Вход",
+    "count": ""
+  },
+  {
+    "type": "interior",
+    "title": "Интерьер",
+    "count": ""
+  },
+  {
+    "type": "goods",
+    "title": "Товары",
+    "count": ""
+  },
+  {
+    "type": "devices",
+    "title": "Оборудование",
+    "count": ""
+  },
+  {
+    "type": "exterior",
+    "title": "Экстерьер∙2Мало фото",
+    "count": "2"
+  }
+]
+
+📂 Opening "Без категории"...
+📸 Photo item selectors: {
+  "counts": {
+    ".PhotosPage-GridItem": 0,
+    "[class*=\"PhotosPage\"][class*=\"Item\"]": 0,
+    "[class*=\"photo-item\"]": 0,
+    "[class*=\"PhotoItem\"]": 0,
+    "[class*=\"PhotoCard\"]": 0,
+    "[class*=\"PhotosListItem\"]": 0
+  },
+  "photoClasses": [
+    "EditCompanyPhotosPage",
+    "EditCompanyPhotosPage_mode_desktop",
+    "EditPage_type_photos",
+    "MediaAttach-Icon_type_photo",
+    "MediaAttach-Label_type_photo",
+    "MediaUploadButton_type_photo",
+    "PhotosPage",
+    "PhotosPage-Badge",
+    "PhotosPage-Controls",
+    "PhotosPage-Count",
+    "PhotosPage-Description",
+    "PhotosPage-Divider",
+    "PhotosPage-Grid",
+    "PhotosPage-Hint",
+    "PhotosPage-Identifier",
+    "PhotosPage-Logo",
+    "PhotosPage-Offset",
+    "PhotosPage-Offset_addPhoto",
+    "PhotosPage-Offset_addVideo",
+    "PhotosPage-Offset_size_m",
+    "PhotosPage-Offset_size_s",
+    "PhotosPage-Panorama",
+    "PhotosPage-ReorderIcon",
+    "PhotosPage-ReorderModeButton",
+    "PhotosPage-Row",
+    "PhotosPage-Row_type_devices",
+    "PhotosPage-Row_type_enter",
+    "PhotosPage-Row_type_exterior",
+    "PhotosPage-Row_type_goods",
+    "PhotosPage-Row_type_interior",
+    "PhotosPage-Row_type_logo-panorama",
+    "PhotosPage-Row_type_services",
+    "PhotosPage-Row_type_video",
+    "PhotosPage-Scroller",
+    "PhotosPage-Stats",
+    "PhotosPage-StatsWrap",
+    "PhotosPage-Title",
+    "PhotosPage-TitleHint",
+    "PhotosPage-Title_offset_s",
+    "PhotosPage-UploadButton",
+    "PhotosPage-Without",
+    "PhotosPage-WithoutHeader",
+    "PhotosPage-WithoutInfo",
+    "sc-sidebar-ya-business-sidebar-item__option_tab_photos"
+  ]
+}
+📸 Screenshot: data/_diag_nocat.png

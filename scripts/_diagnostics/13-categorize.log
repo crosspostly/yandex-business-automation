@@ -1,0 +1,73 @@
+◇ injected env (1) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos
+CARD PROBE: {
+  "hasSection": true,
+  "sectionText": ".yandex-header{position:relative;z-index:20;padding:0 20px;font-family:'YS Text',arial,sans-serif;background:#fff}.yandex-header__content{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;d",
+  "candCount": 34,
+  "inSectionCount": 34,
+  "samples": [
+    {
+      "cls": "Loading MediaTile MediaTile_platform_desktop PhotosPage-Offset PhotosPage-Offset_size_s",
+      "tag": "DIV",
+      "style": "background-image: url(\"https://avatars.mds.yandex.net/get-altay/17639913/2a00000"
+    },
+    {
+      "cls": "MediaTile-Paranja",
+      "tag": "DIV",
+      "style": ""
+    },
+    {
+      "cls": "MediaTile-StatsAndBadgeContainer",
+      "tag": "DIV",
+      "style": ""
+    },
+    {
+      "cls": "MediaTile-Stats",
+      "tag": "DIV",
+      "style": ""
+    },
+    {
+      "cls": "MediaTile-TagBadge",
+      "tag": "DIV",
+      "style": ""
+    },
+    {
+      "cls": "MediaTile-Delete",
+      "tag": "DIV",
+      "style": ""
+    }
+  ]
+}
+
+✅ Found 34 cards via [class*="MediaTile"]
+  ⚠ No dropdown for photo #1
+❌ locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[class*="MediaTile"]').nth(1)[22m
+[2m    - locator resolved to <div class="MediaTile-Paranja"></div>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div class="ya-business-ui-popup__screen-overlay"></div> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div class="ya-business-ui-popup__screen-overlay"></div> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    48 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div class="ya-business-ui-popup__screen-overlay"></div> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at main (C:\Users\varsm\OneDrive\Desktop\projects\yandexmap\scripts\_categorize.ts:61:32) {
+  name: 'TimeoutError'
+}

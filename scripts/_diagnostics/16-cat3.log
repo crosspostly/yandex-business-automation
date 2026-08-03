@@ -1,0 +1,9 @@
+◇ injected env (1) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos
+❌ locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[class*="MediaTile-Content"]').first()[22m
+
+    at main (C:\Users\varsm\OneDrive\Desktop\projects\yandexmap\scripts\_cat3.ts:20:22) {
+  name: 'TimeoutError'
+}

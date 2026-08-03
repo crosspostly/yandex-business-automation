@@ -1,0 +1,251 @@
+◇ injected env (1) from .env // tip: ⌘ enable debugging { debug: true }
+No dedicated site page — going back to /edit/ and trying sidebar click
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/
+📸 data/_diag_site.png
+{
+  "url": "https://yandex.ru/sprav/139964443366/p/edit/",
+  "title": "Данные",
+  "inputs": [
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "text",
+      "placeholder": "Поиск",
+      "value": "",
+      "cls": "yandex-header__input"
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "",
+      "placeholder": "",
+      "value": "publish",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "Введите в формате «Пн-Пт 9:00-18:00»",
+      "value": "круглосуточно",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "nanobloger",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "+7 (977) 033-07-72",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "info@clubika.ru",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "Клубика",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "Начните вводить адрес, а затем выберите из списка",
+      "value": "Приволжский федеральный округ, Нижегородская область, городской округ Нижний Нов",
+      "cls": "Textinput-Control"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "search",
+      "name": "main-rubric",
+      "placeholder": "",
+      "value": "Маркетинговые услуги",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "search",
+      "name": "secondary-rubric",
+      "placeholder": " ",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "tel",
+      "name": "",
+      "placeholder": "00.00.0000",
+      "value": "04.08.2026",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-checkbox__control"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "text",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": "ya-business-input__control ym-record-keys"
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "",
+      "placeholder": "",
+      "value": "RUB",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "requisites-type",
+      "placeholder": "",
+      "value": "",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "hidden",
+      "name": "",
+      "placeholder": "",
+      "value": "",
+      "cls": ""
+    },
+    {
+      "tag": "INPUT",
+      "type": "radio",
+      "name": "",
+      "placeholder": "",
+      "value": "3501618483",
+      "cls": "ya-business-radio__control"
+    },
+    {
+      "tag": "INPUT",
+      "type": "radio",
+      "name": "",
+      "placeholder": "",
+      "value": "3501618482",
+      "cls": "ya-business-radio__control"
+    },
+    {
+      "tag": "INPUT",
+      "type": "radio",
+      "name": "",
+      "placeholder": "",
+      "value": "3502132401",
+      "cls": "ya-business-radio__control"
+    }
+  ],
+  "bodySnippet": "Продвижение\nОрганизации\nЗаявки\n6\nПавел\n99+\nК\nКлубика\nПриволжский федеральный округ, Нижегородская область, городской округ Нижний Новгород, Нижний Новгород, улица Шорина, 43\nГлавная\nО компании\nДанные\nФото и видео\nТовары и услуги\nПубликации\nИстории\nСобытия\nАкции\nНовое\nДоставка\nОтзывы\nРейтинг компании\nПромоматериалы\nКарта на сайт\nИзменения\nКонкуренты\nПродвижение\nСтатистика\nФорма заявки\nЗаявки\nНастройки\nСайт\nОсновное\nМагазин\nДоступы\nДанные\nВаши изменения на проверке\nПроверка может занимать несколько дней\nВсе изменения\nКак будет выглядеть ваш бизнес с продвижением\nСмотреть демо\nРежим работы\nРежим "
+}

@@ -1,0 +1,14 @@
+◇ injected env (1) from .env // tip: ⌘ override existing { override: true }
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos
+MODAL AFTER 1 CLICK: {
+  "title": "Выберите категорию для фотографий",
+  "fullText": "Выберите категорию для фотографийУслугиВходИнтерьерТоварыОборудованиеЭкстерьерПропустить 4 фотографии без категории",
+  "allInputs": [
+    "Пропустить"
+  ]
+}
+Tile[0] visible: true, Tile[1] visible: true
+MODAL AFTER 2 CLICKS: {
+  "title": "Выберите категорию для фотографий",
+  "fullText": "Выберите категорию для фотографийУслугиВходИнтерьерТоварыОборудованиеЭкстерьерПропустить 4 фотографии без категории"
+}

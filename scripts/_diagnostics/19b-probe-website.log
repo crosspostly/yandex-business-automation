@@ -1,0 +1,74 @@
+◇ injected env (1) from .env // tip: ◈ encrypted .env [www.dotenvx.com]
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/
+{
+  "matches": [
+    {
+      "tag": "SPAN",
+      "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na",
+      "text": "Сайт",
+      "parent": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "sc-sidebar-ya-business-nav-link__text",
+      "text": "Сайт",
+      "parent": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+    },
+    {
+      "tag": "DIV",
+      "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb",
+      "text": "Сайт",
+      "parent": "sc-sidebar-ya-business-nav-link__text"
+    },
+    {
+      "tag": "SPAN",
+      "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-name",
+      "text": "Сайт",
+      "parent": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+    },
+    {
+      "tag": "DIV",
+      "cls": "InfoUrls-ModalItem InfoUrls-ModalItem_type_site",
+      "text": "Веб-сайт",
+      "parent": "InfoUrls-Modal"
+    },
+    {
+      "tag": "DIV",
+      "cls": "ya-business-label InfoUrls-ModalItemText ya-business-label_level_text ya-busines",
+      "text": "Веб-сайт",
+      "parent": "InfoUrls-ModalItem InfoUrls-ModalItem_type_site"
+    }
+  ],
+  "allButtons": [
+    "6",
+    "99+",
+    "Смотреть демо",
+    "Текущий статусРаботает",
+    "Показать все",
+    "Добавить режим работы",
+    "Добавить",
+    "Добавить",
+    "Скрыть",
+    "Добавить",
+    "Удалить",
+    "Редактировать входы",
+    "Показать все",
+    "Сохранить изменения",
+    "Добавить день",
+    "На английском",
+    "На белорусском",
+    "На казахском",
+    "На турецком",
+    "На узбекском",
+    "На арабском",
+    "На иврите",
+    "Российский рубль",
+    "посещение с животными",
+    "Организационная формаОрганизационная фор",
+    "способ оплаты",
+    "акции",
+    "услуги интернет-маркетинга",
+    "маркетинговые услуги"
+  ]
+}
+📸 data/_diag_edit.png

@@ -1,0 +1,63 @@
+◇ injected env (1) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos
+Start: 2 'без категории' label visible
+Visible tiles: 6
+❌ locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[class*="MediaTile"]:not([class*="Paranja"]):not([class*="Stats"]):not([class*="TagBadge"]):not([class*="Delete"]):not([class*="Content"])').nth(1)[22m
+[2m    - locator resolved to <div class="Loading MediaTile MediaTile_platform_desktop PhotosPage-Offset PhotosPage-Offset_size_s">…</div>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <iframe tabindex="-1"></iframe> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - <iframe tabindex="-1"></iframe> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m  2 × retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m      - waiting for element to be visible, enabled and stable[22m
+[2m      - element is visible, enabled and stable[22m
+[2m      - scrolling into view if needed[22m
+[2m      - done scrolling[22m
+[2m      - <div class="ya-business-ui-popup__screen-overlay"></div> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m  12 × retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <iframe tabindex="-1"></iframe> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <iframe tabindex="-1"></iframe> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div class="ya-business-ui-popup__screen-overlay"></div> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m       - waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <div class="ya-business-ui-popup__screen-overlay"></div> from <div data-state="popup-visible" class="ya-business-ui-popup ya-business-ui-popup_target_screen ya-business-ui-popup_size_s ya-business-ui-popup_visible ya-business-ui-popup_padded ya-business-ui-popup_theme_on-white ya-business-ui-modal ya-business-ui-modal_type_default ya-business-ui-modal_view_default ya-business-ui-modal_theme_on-white CrossPlatformModal CrossPlatformModal_hasClose CrossPlatformModal_opened PhotoModalTag-Modal PhotoModalTag-Modal_visible">…</div> subtree intercepts pointer events[22m
+[2m  - retrying click action[22m
+[2m    - waiting 500ms[22m
+
+    at categorizeBatch (C:\Users\varsm\OneDrive\Desktop\projects\yandexmap\scripts\_categorize2.ts:50:27)
+    at async main (C:\Users\varsm\OneDrive\Desktop\projects\yandexmap\scripts\_categorize2.ts:77:16) {
+  name: 'TimeoutError'
+}

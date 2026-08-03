@@ -1,0 +1,7 @@
+◇ injected env (1) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/
+❌ page.evaluate: ReferenceError: __name is not defined
+    at eval (eval at evaluate (:302:30), <anonymous>:1:16)
+    at UtilityScript.evaluate (<anonymous>:304:16)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at main (C:\Users\varsm\OneDrive\Desktop\projects\yandexmap\scripts\_final-report.ts:24:32)

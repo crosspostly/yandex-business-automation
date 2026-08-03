@@ -1,0 +1,29 @@
+◇ injected env (1) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+
+📸 MEDIA DESIGNER: Uploading & Geo-tagging (Org: 139964443366)
+
+🚀 Starting category-based uploads...
+🔹 Uploading Interior...
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos?tag=interior
+    📤 Uploading data/interior.jpg to interior...
+    ✅ Uploaded data/interior.jpg
+🔹 Uploading Exterior...
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos?tag=exterior
+    📤 Uploading data/exterior.jpg to exterior...
+    ✅ Uploaded data/exterior.jpg
+🔹 Uploading Entrance/Promo...
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos?tag=entrance
+    📤 Uploading data/promo.jpg to entrance...
+    ✅ Uploaded data/promo.jpg
+
+✅ Uploads complete. Waiting for Yandex to process images...
+
+🎯 Triggering SEO ALT-tag optimization...
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos?tag=interior
+    🖼️ Found 0 photos in "interior"
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos?tag=exterior
+    🖼️ Found 0 photos in "exterior"
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos?tag=entrance
+    🖼️ Found 0 photos in "entrance"
+
+✨ ALL DONE: Photos uploaded, geo-tagged, and SEO-optimized!

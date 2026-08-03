@@ -1,0 +1,304 @@
+◇ injected env (1) from .env // tip: ⌘ suppress logs { quiet: true }
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/
+[
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Главная",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "О компании",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Данные",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Фото и видео",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Товары и услуги",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Публикации",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Истории",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "События",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "АкцииНовое",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Доставка",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Отзывы",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Рейтинг компании",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Промоматериалы",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Карта на сайт",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Изменения",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Конкуренты",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Продвижение",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Статистика",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Форма заявки",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Заявки",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Настройки",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Сайт",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Основное",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Магазин",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__option-nav-"
+  },
+  {
+    "sel": ".sc-sidebar-ya-business-nav-link",
+    "text": "Доступы",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Главная",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Главная",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Главная",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Главная",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Главная",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-name"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "О компанииДанныеФото и видеоТовары и услугиПубликацииИстории",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "О компании",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "О компании",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "О компании",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "О компании",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-name"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Новое",
+    "cls": "sc-sidebar-ya-business-yabs-sidebar-item-badge sc-sidebar-ya-business-sidebar-it"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Конкуренты",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Конкуренты",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Конкуренты",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Конкуренты",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Конкуренты",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-name"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Продвижение",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Продвижение",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Продвижение",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Продвижение",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Продвижение",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-name"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Статистика",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Статистика",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Статистика",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Статистика",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Статистика",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-name"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Форма заявкиЗаявкиНастройки",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Форма заявки",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Форма заявки",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Форма заявки",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Форма заявки",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-name"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "СайтОсновноеМагазин",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item sc-sidebar-ya-business-sidebar-ite"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Сайт",
+    "cls": "sc-sidebar-ya-business-nav-link sc-sidebar-ya-business-sidebar-item__nav-item-na"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Сайт",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-title sc-sidebar-ya-business-sideb"
+  },
+  {
+    "sel": "[class*=\"sidebar-item__nav-item\"]",
+    "text": "Сайт",
+    "cls": "sc-sidebar-ya-business-sidebar-item__nav-item-text"
+  }
+]

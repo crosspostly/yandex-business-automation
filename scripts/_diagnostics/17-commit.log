@@ -1,0 +1,35 @@
+◇ injected env (1) from .env // tip: ⌘ suppress logs { quiet: true }
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos
+✅ Applied "Экстерьер" to 4 unsorted photos
+Final photo stats: [
+  {
+    "title": "Логотип"
+  },
+  {
+    "title": "Фотографии без категории∙3",
+    "count": "3"
+  },
+  {
+    "title": "Видео"
+  },
+  {
+    "title": "Услуги"
+  },
+  {
+    "title": "Вход"
+  },
+  {
+    "title": "Интерьер"
+  },
+  {
+    "title": "Товары"
+  },
+  {
+    "title": "Оборудование"
+  },
+  {
+    "title": "Экстерьер∙3Мало фото",
+    "count": "3"
+  }
+]
+📸 data/_diag_committed.png

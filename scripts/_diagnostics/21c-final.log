@@ -1,0 +1,58 @@
+◇ injected env (1) from .env // tip: ⌘ suppress logs { quiet: true }
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/
+📋 BASIC INFO:
+{
+  "title": "Данные",
+  "Обычное название": "Клубика",
+  "Название": null,
+  "Описание": "+7 (977) 033-07-72",
+  "О компании": null,
+  "Сайт": null,
+  "Веб-сайт": null,
+  "ВКонтакте": "nanobloger",
+  "Телефон": "+7 (977) 033-07-72"
+}
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/photos
+
+📸 PHOTOS:
+{
+  "total": 6,
+  "byCategory": [
+    {
+      "title": "Интерьер∙1Мало фото",
+      "count": 1
+    },
+    {
+      "title": "Экстерьер∙5",
+      "count": 5
+    }
+  ]
+}
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/stories
+
+🎬 STORIES:
+{
+  "count": 4,
+  "titles": [
+    "Новая история",
+    "Покажите, как к вам пройти",
+    "Май 20:21",
+    "О нас"
+  ]
+}
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/faq/
+
+❓ FAQ:
+{
+  "count": 0,
+  "sample": []
+}
+  → Navigating to https://yandex.ru/sprav/139964443366/p/edit/posts
+
+📝 PUBLICATIONS:
+{
+  "count": 0,
+  "sample": []
+}
+
+✅ Final state captured. Screenshots in data/_final_*.png
