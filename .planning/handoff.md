@@ -1,103 +1,128 @@
-# Handoff — yandexmap session 2026-08-03 (continuation b)
+# Handoff — yandexmap session 2026-08-03 (continuation c → d: Auto-Respond Reviews)
 
 ## TL;DR
 
-**P1 fully delivered**: 7 new methods in `src/YandexBusinessClient.ts`, coverage **37% → 52%**, 4 logical commits, all tests pass (18/18 sandbox + 6/6 live read-only + 5/5 live write DRY_RUN). Next session should pick up by implementing **P2** from `CABINET_COVERAGE_MAP.md` §5.2.
+**P2-1 fully delivered**: complete LLM pipeline for auto-responding to Yandex Business reviews in brand voice, with human-in-the-loop for negative reviews. Coverage **52% → 58%**. All tests green: **37/37 sandbox + 8/8 live DRY_RUN + 1/1 end-to-end LLM + 18/18 regression**. Next session should pick up by either:
+- **rolling out auto-respond to real clients** (productionizing), OR
+- **implementing remaining P2 methods** (6 methods, ~6h → 78% coverage).
 
-## What changed this session (continuation b, P1)
+## What changed this session (continuation c → d)
 
-**Engine** (`src/YandexBusinessClient.ts` +276 lines, 1015 → 1291):
-- `setWebsite(url)` — URL validation + write
-- `updateAccessibility(map)` — 7 фич Доступности (friendly keys → feature-name)
-- `setI18nName(map)` — 7 кнопок «На английском» ... «На иврите»
-- `setShortName(name)` — auto-truncate 25
-- `setCurrency(currency)` — RUB/USD/EUR
-- `extractPromoWidgets()` — read-only iframe rating-badge
-- `extractMapEmbed()` — read-only map-widget iframe
+### Engine + new module (+605 lines src/, +445 in scripts/)
 
-**Tests** (all passing):
-- `scripts/_verify.ts` — **18/18 sandbox** (was 14/14, +4)
-- `scripts/_verify_p1.ts` — **6/6 live read-only** (new)
-- `scripts/_verify_p1_write.ts` — **5/5 live write DRY_RUN** (new)
-- `scripts/_explore_new_fields.ts`, `scripts/_probe_radio.ts`, `scripts/_probe_acc.ts` — exploration/probes (new)
-- `data/_explore_new_fields.json` — scan artifact (new)
+- `src/ReviewAnalyzer.ts` (NEW, ~250 lines) — heuristic + LLM sentiment/type classifier
+- `src/ReviewResponseGenerator.ts` (NEW, ~310 lines) — LLM generator with validation + retry + post-processing
+- `src/YandexBusinessClient.ts` (+105 lines) — new methods: `extractReviews()`, `postReply()`, fixed `respondToReviews()`
 
-**Docs updated**:
-- `FUNCTION_CATALOG.md` — секция «P1 методы» с таблицей 7 методов
-- `COVERAGE_AUDIT.md` — 37% → 52%
-- `CABINET_COVERAGE_MAP.md` — P1 отмечен DONE, P2 список из 8 методов
-- `VERIFICATION_REPORT.md` — добавлена §8 с таблицей новых методов и тестов
-- `.planning/STATE.md`, `.planning/handoff.md` — обновлены
+### Configs
 
-**4 logical commits** (all on `main`):
-- `d50ec23 feat(engine): add 7 P1 methods for cabinet field coverage`
-- `511a819 test(verify): add 4 sandbox tests for P1 methods`
-- `a0185c2 test(p1): add live read-only and write DRY_RUN verification`
-- `d660154 docs: mark P1 done in coverage maps, add function catalog entries`
+- `data/brand_voice.json` (NEW) — brand voice for Клубика: tone, forbidden phrases, signature, strategy, llm_settings, human_in_the_loop
+- `data/review_examples.json` (NEW) — few-shot examples (2-3 per type)
+- `data/review_drafts/` (auto-created) — drafts for human review
 
-**Coverage after P1**: ~47 из ~91 поля, **52%** (12/12 разделов кабинета).
+### Scripts
 
-## Next session — first 3 steps (P2 implementation)
+- `scripts/auto-respond-reviews.ts` (NEW, ~150 lines) — orchestrator
+- `scripts/_verify_p2_reviews.ts` (NEW) — 37 sandbox tests
+- `scripts/_verify_p2_reviews_live.ts` (NEW) — 8 live DRY_RUN tests
+- `scripts/_test_llm_pipeline.ts` (NEW) — end-to-end LLM demo
+- `scripts/_scan_cabinet_deep2.ts` (NEW) — comprehensive cabinet scan (11 sections)
 
-1. **Implement `setHolidays()`** in `src/YandexBusinessClient.ts`.
-   Section «Праздники и нерабочие дни» at `/edit/`. Динамическое добавление строк.
-   Estimated: 1 hour. Pattern: см. `setSchedule`/`setAddressComment` test plan in `TEST_PLAN_NEW_METHODS.md`.
+### Docs
 
-2. **Implement `updateMarketingFeatures()`**.
-   14 фич «Маркетинговые услуги» через generic `updateFeatures`. Сначала drill-down по секции.
-   Estimated: 1 hour (depends on `updateFeatures` actually working for these feature-name attrs).
+- `docs/REVIEW_RESPONSE.md` (NEW) — full pipeline (10 sections: architecture, components, config, selectors, usage, testing, edge cases, security, improvements)
+- `FUNCTION_CATALOG.md` — added "P2 методы — Auto-Response" section
+- `COVERAGE_AUDIT.md` — updated roadmap, 52% → 58%
+- `VERIFICATION_REPORT.md` — added §9 "P2 Phase 1 — Auto-Response"
+- `TECH_MAP.md` — added §8 sub-section on LLM-pipeline
+- `.planning/STATE.md`, `.planning/handoff.md` — refreshed
 
-3. **Implement `setRubrics()`** (autocomplete) и `setAddressComment()` (простое поле).
-   Estimated: 1.5 + 0.25 hour. Самые полезные для SEO.
+## Real-world test results (2026-08-03, Клубика, 1 real review)
 
-**Total P2 estimate: ~6 hours** → +8 методов, покрытие 52% → ~75%.
+**Input:** "были! классно! хвалим!" (rating=?, author=Pavel Shekhov, has_existing_reply=true)
 
-## Open gaps (post-P1)
+**Pipeline:**
+1. `extractReviews()` → 1 review, total_count=0
+2. `analyzeHeuristic` → sentiment=positive, type=praise, topics=[other], strategy=auto_send_praise
+3. `ReviewResponseGenerator.generate()`:
+   - 1 attempt (no retry needed)
+   - model: MiniMax-M2.7-highspeed
+   - tokens: 1380 prompt + 201 completion ≈ $0.0004
+   - validation: passed=true
+4. **Output:** "Спасибо, что были! Рады, что всё понравилось. Ждём вас снова — будет ещё лучше. — Команда Клубики"
 
-- `setWebsite()` — ✅ done в этой сессии
-- `updateAccessibility()` — ✅ done в этой сессии
-- `setI18nName()` — ✅ done в этой сессии
-- `extractPromoWidgets()` — ✅ done в этой сессии
-- `extractMapEmbed()` — ✅ done в этой сессии
-- `setShortName()` — ✅ done в этой сессии
-- `setCurrency()` — ✅ done в этой сессии
-- `categorizePhoto()` — photos land in "Без категории" (P3)
-- `syncFAQ()` — `/edit/faq/` returns 404 (open bug)
-- `setPhotoDescriptions()` — selector `.PhotoList-Item` outdated, finds 0 photos (P3)
-- `setHolidays()`, `updateMarketingFeatures()`, `setRubrics()`, `setSchedule()`, `setAddressComment()`, `getRatingHistory()` — P2 backlog
-- `updateBasicFeatures()`, `updateToggles()` — P2 backlog
+✅ On-brand, has signature, 85 chars, no banned phrases.
+
+## Key technical findings (worth preserving)
+
+1. **Real cabinet selector** for review card is `.Review` (not legacy `.ReviewItem`)
+2. **Yandex uses AI-draft pattern** — `.BusinessResponseDraft` is always present, even for unreplied reviews. The composer `.BusinessResponseDraft-Textarea` and `.BusinessResponseDraft-SendButton` are the write selectors.
+3. **M2.7-highspeed generates `<think>` blocks in output** — must be stripped in post-processing
+4. **M2.7-highspeed reguritates forbidden phrases** if listed in system prompt — keep forbidden_phrases in validation only, not in prompt
+5. **Substring-ловушка в keyword match**: «вкусно» contains «но» as substring — must use token-based match (`text.match(/[а-яёa-z]+/gi)`)
+6. **LLM max_length is not enforced by token limits alone** — must explicitly truncate in post-processing
+
+## Cost estimate (for client offering)
+
+- 1 review, 1 attempt: ~$0.0004
+- 100 reviews/day: ~$0.04/day = ~$1.20/month
+- With LLM classify for ambiguous + retries (avg 1.3x): ~$2/month per 100 reviews/day
+
+## Next session — first 3 steps
+
+1. **Production rollout prep** (if going to client):
+   - Create `data/brand_voice_<client>.json` template generator
+   - 2-3 calibration runs per new client, update `data/review_examples_<client>.json`
+   - Add rate limiting to `postReply` (12s between sends, max 5/min)
+
+2. **Continue P2 implementation** (if improving coverage):
+   - `updateMarketingFeatures()` — 14 фич (1h)
+   - `setHolidays()` — динамические строки (1h)
+   - `setRubrics()` — autocomplete (1.5h)
+   - `setSchedule()` — multi-mode (1h)
+   - `setAddressComment()` — simple (15min)
+   - `updateBasicFeatures()` — Валюта/Животные/Юр.инфо (30min)
+   - `updateToggles()` — 3 toggles (30min)
+   - **Total: ~6h → coverage 58% → ~78%**
+
+3. **P3 backlog (если есть время):**
+   - `setPhotoAltTags()` — fix selector `.MediaTile` (2-3h)
+   - `categorizePhoto()` (2-3h)
+   - `uploadVideo()` (1h)
+   - `updateEvent()` / `updatePromotion()` (2h)
+   - `updateAddress()` (3h)
+   - **Total: ~12h → coverage → ~92%**
+
+## Open gaps (post P2-1)
+
+- ✅ `extractReviews()` — done
+- ✅ `postReply()` — done
+- ✅ LLM pipeline + brand voice — done
+- ❌ `updateMarketingFeatures()` — P2 backlog
+- ❌ `setHolidays()` — P2 backlog
+- ❌ `setRubrics()` — P2 backlog
+- ❌ `setSchedule()` — P2 backlog
+- ❌ `setAddressComment()` — P2 backlog
+- ❌ `updateBasicFeatures()` — P2 backlog
+- ❌ `updateToggles()` — P2 backlog
+- ❌ `setPhotoAltTags()` — P3 (selector `.MediaTile`)
+- ❌ `categorizePhoto()` — P3
+- ❌ `uploadVideo()` — P3
+- ❌ `updateEvent()` / `updatePromotion()` — P3
+- ❌ `updateAddress()` — P3
+- ❌ `syncFAQ()` — bug (404 URL)
 
 ## Key paths
 
 - Working dir: `C:\Users\varsm\OneDrive\Desktop\projects\yandexmap`
-- Cookies: `cookies/yandex.json` (gitignored, 23 cookies, valid as of 2026-08-03)
-- Org: `YANDEX_ORG_ID=139964443366` (Клубика, НН)
-- Graph: `graphify-out/graph.json` (stale — добавлены 7 методов, нужен `graphify update .`). Обновляется без API cost.
+- Cookies: `cookies/yandex.json` (gitignored, valid as of 2026-08-03)
+- Org: `YANDEX_ORG_ID=139964443366` (Клубика, НН, 1 review)
+- LLM: `~/.graphify-minimax.env` (env: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`)
+- Graph: `graphify-out/graph.json` (last update: P1, re-run after this session)
 
 ## What NOT to do
 
-- Don't re-run `graphify extract` unless new code in `src/` — incremental updates via `graphify update .` are free.
-- Don't run `npx tsx scripts/run.ts` without reading `PROD_RUN_REPORT.md` first — it's a LIVE cabinet cycle.
-- Don't delete `scripts/_diagnostics/` — gitignored but preserved for reference.
-- Don't change `OPENAI_MODEL` to `MiniMax-M3` for graphify — it truncates JSON. Use `MiniMax-M2.7-highspeed`.
-- Don't duplicate `dryRun` guard in wrapper methods (e.g. `updateAccessibility`). `updateFeatures` already has it. Delegate.
-- Don't push to `origin/main` without reviewing — there are 12 unpushed commits. Use `git push --force-with-lease` only after audit.
-
-## Reference docs (read in this order)
-
-1. `STATE.md` — project state, recent changes, next steps
-2. `TECH_MAP.md` — stack & architecture
-3. `FUNCTION_CATALOG.md` — every method in `src/` and `scripts/`
-4. `CABINET_COVERAGE_MAP.md` — current coverage + plan for new methods
-5. `PROD_RUN_REPORT.md` — what the live cycle actually modified
-6. `TEST_PLAN_NEW_METHODS.md` — test plans for the 6 new methods
-7. `GRAPHIFY_ANALYSIS.md` — knowledge graph summary (use `graphify query` for live queries)
-8. `VERIFICATION_REPORT.md` — sandbox test results, 29 TS errors in legacy
-
-## If something breaks
-
-- **Cookies expired:** `npx tsx scripts/auth.ts` (login flow) → writes new `cookies/yandex.json`.
-- **TS errors in `src/`:** engine should be clean. If not, `npx tsc --noEmit` to see what's broken.
-- **Graphify API error:** check `source ~/.graphify-minimax.env && echo $OPENAI_API_KEY | head -c 6` (expect `sk-cp-`).
-- **Cabinet 401:** check `cookies/yandex.json` mtime (must be <24h).
-- **Captcha encountered:** `YandexBusinessClient.checkSessionHealth()` throws → reduce rate, switch session.
+- Don't run `npx tsx scripts/run.ts` without reading `PROD_RUN_REPORT.md` — it's a LIVE cabinet cycle.
+- Don't commit `data/review_drafts/*.json` to git — add to `.gitignore` (drafts contain PII)
+- Don't enable `auto_send: true` in `data/brand_voice.json` for negative reviews — only `praise` is auto-safe.
+- Don't use `MiniMax-M3` for bulk — use `MiniMax-M2.7-highspeed` (M3 = 3x cost, thinking overhead, truncation).
