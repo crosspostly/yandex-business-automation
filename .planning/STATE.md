@@ -15,7 +15,7 @@
 
 1. **Project audit** — изучена структура yandexmap, написаны TECH_MAP.md, FUNCTION_CATALOG.md, VERIFICATION_REPORT.md.
 2. **Live prod cycle** — `npx tsx scripts/run.ts` против org 139964443366 (Клубика). 7/11 разделов модифицированы, 4 gap'а задокументированы (website field, photo alt-tags, FAQ 404, photo categorization). PROD_RUN_REPORT.md.
-3. **Graphify knowledge graph** — extract через `MiniMax-M2.7-highspeed`: **542 узла, 821 ребро, 114 сообществ**, $0.055. Артефакты в `graphify-out/`. GRAPHIFY_ANALYSIS.md.
+3. **Graphify knowledge graph** — extract через `MiniMax-M2.7-highspeed`: **616 узлов, 706 рёбер, 120 сообществ** (обновлено `graphify update .` после добавления скриптов), $0.055. Артефакты в `graphify-out/` (gitignored). GRAPHIFY_ANALYSIS.md.
 4. **Cabinet deep scan** — drill-down сканер `_scan_cabinet_deep.ts` прошёл по 12 секциям × клики в "Создать/Добавить" + первый существующий элемент. CABINET_COVERAGE_MAP.md + TEST_PLAN_NEW_METHODS.md.
 5. **End-of-session closeout** (этот шаг) — `STATE.md`, `handoff.md`, .gitignore, логические коммиты.
 

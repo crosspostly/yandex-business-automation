@@ -44,7 +44,7 @@ End-of-session closeout. Project state captured in `STATE.md`. Next session shou
 - Working dir: `C:\Users\varsm\OneDrive\Desktop\projects\yandexmap`
 - Cookies: `cookies/yandex.json` (gitignored, 23 cookies, valid as of 2026-08-03)
 - Org: `YANDEX_ORG_ID=139964443366` (Клубика, НН)
-- Graph: `graphify-out/graph.json` (542 nodes / 821 edges / 114 communities, $0.055)
+- Graph: `graphify-out/graph.json` (616 nodes / 706 edges / 120 communities, $0.055). Updated via `graphify update .` (no API cost).
 
 ## What NOT to do
 
