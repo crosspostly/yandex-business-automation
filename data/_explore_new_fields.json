@@ -1,0 +1,246 @@
+{
+  "accessibility": {
+    "парковка для людей с инвалидностью": [
+      {
+        "id": "",
+        "value": "3501618483",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3501618482",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132401",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132402",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132403",
+        "checked": false,
+        "labelText": ""
+      }
+    ],
+    "доступность входа на инвалидной коляске": [
+      {
+        "id": "",
+        "value": "3501618483",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3501618482",
+        "checked": false,
+        "labelText": ""
+      }
+    ],
+    "туалет для людей с инвалидностью": [
+      {
+        "id": "",
+        "value": "3501618483",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3501618482",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132401",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132402",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132403",
+        "checked": false,
+        "labelText": ""
+      }
+    ],
+    "кнопка вызова персонала": [
+      {
+        "id": "",
+        "value": "3501618483",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3501618482",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132401",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132402",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132403",
+        "checked": false,
+        "labelText": ""
+      }
+    ],
+    "лифт": [
+      {
+        "id": "",
+        "value": "3501618483",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3501618482",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132401",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132402",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132403",
+        "checked": false,
+        "labelText": ""
+      }
+    ],
+    "пандус": [
+      {
+        "id": "",
+        "value": "3501618483",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3501618482",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132401",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132402",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132403",
+        "checked": false,
+        "labelText": ""
+      }
+    ],
+    "доступность помещения на инвалидной коляске": [
+      {
+        "id": "",
+        "value": "3502132401",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132402",
+        "checked": false,
+        "labelText": ""
+      },
+      {
+        "id": "",
+        "value": "3502132403",
+        "checked": false,
+        "labelText": ""
+      }
+    ]
+  },
+  "currency": [
+    {
+      "tag": "BUTTON",
+      "text": "Российский рубль",
+      "className": "ya-business-select-button ya-business-select-button_disabled ya-business-select-",
+      "type": "button"
+    }
+  ],
+  "i18nButtons": [],
+  "shortName": [
+    {
+      "placeholder": "",
+      "value": "",
+      "parentText": "Короткое название0/25",
+      "name": ""
+    }
+  ],
+  "promo": [
+    {
+      "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=rating\" width=\"150\" height=\"50\" frameborder=\"0\"></iframe>",
+      "parentText": ""
+    },
+    {
+      "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=rating\" width=\"150\" height=\"50\" frameborder=\"0\"></iframe>",
+      "parentText": ""
+    },
+    {
+      "value": "x",
+      "parentText": ""
+    }
+  ],
+  "tools": {
+    "textareas": [],
+    "iframes": [
+      {
+        "src": "https://yandex.ru/map-widget/v1/?z=12&ol=biz&oid=139964443366"
+      },
+      {
+        "src": ""
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Скопировать",
+      "Перейти в Конструктор карт"
+    ]
+  }
+}
