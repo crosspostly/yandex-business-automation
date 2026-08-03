@@ -1,6 +1,6 @@
 # Graphify Knowledge-Graph Analysis
 
-**Дата:** 2026-08-03
+**Дата:** 2026-08-03 (обновлено 2026-08-03 после P1)
 **Инструмент:** Graphify 0.9.27 + MiniMax-M2.7-highspeed (OpenAI-compatible backend)
 **Endpoint:** `https://api.minimax.io/v1`
 **Артефакты:** `graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md`, `graphify-out/graph.html`
@@ -12,11 +12,11 @@
 
 | Метрика | Значение |
 |---|---|
-| Узлов | **542** |
-| Рёбер | **821** |
-| Сообществ | **114** (82 значимых, 32 «тонких» опущено) |
-| EXTRACTED ребра | 99 % (815) |
-| INFERRED ребра | 1 % (6, avg confidence 0.63) |
+| Узлов | **674** (было 616 → +58 после P1) |
+| Рёбер | **805** (было 706 → +99) |
+| Сообществ | **125** (было 120 → +5) |
+| EXTRACTED ребра | 99 % |
+| INFERRED ребра | 1 % |
 | AMBIGUOUS | 0 % |
 | Циклов импорта | 0 |
 | Изолированных узлов | 103 (потенциальные дыры документации) |
@@ -141,11 +141,11 @@ graph TD
 
 | Источник | Утверждение | Граф подтверждает? |
 |---|---|---|
-| `TECH_MAP.md` | YandexBusinessClient — главный класс, 1015 строк | ✅ God node #1 (36 рёбер), `.d.ts` + `.js` обе версии |
+| `TECH_MAP.md` | YandexBusinessClient — главный класс, 1291 строк (после P1 +276) | ✅ God node #1, `.d.ts` + `.js` обе версии |
 | `TECH_MAP.md` | 67 `.ts` скриптов в `scripts/` | ✅ 32 thin communities = legacy, 10 in npm-scripts = используемые |
 | `FUNCTION_CATALOG.md` | 5 персон автоматизации | ✅ Hyperedge «All 5 Automation Personas» |
 | `PROD_RUN_REPORT.md` | 4 задокументированных gap'а | ✅ Hyperedge «4 Documented Production Gaps» confidence 1.00 |
-| `VERIFICATION_REPORT.md` | Sandbox 14/14 tests pass | ✅ Community 13 (Production QA Reports) cohesion 0.43 |
+| `VERIFICATION_REPORT.md` | Sandbox 18/18 tests pass (после P1, было 14/14) + live read-only 6/6 + live write DRY_RUN 5/5 | ✅ Community 13 (Production QA Reports) cohesion 0.43 |
 | Wordstat agent — TODO | "TODO: Replace with actual LLM call" в коде | ✅ Узел явно присутствует в Community 3 (Wordstat Semantic Integration) |
 | `package.json` scripts | 10 npm scripts: auth, start, import-cookies, fill, fill:dry, diagnose, discover, inspect, build, test | ✅ Все 10 перечислены в Community 4 (Package Config) |
 
