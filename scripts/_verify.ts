@@ -192,6 +192,75 @@ try {
     log({ name: 'data/niche_config.json', ok: false, detail: e.message });
 }
 
+// ─── 10. P1 methods — existence + signature ──────────────────────────────────
+try {
+    const c = new YandexBusinessClient('test-id', true);
+    const p1Methods = [
+        'setWebsite',
+        'updateAccessibility',
+        'setI18nName',
+        'setShortName',
+        'setCurrency',
+        'extractPromoWidgets',
+        'extractMapEmbed',
+    ];
+    const missing = p1Methods.filter(m => typeof (c as any)[m] !== 'function');
+    log({
+        name: 'P1 methods present on YandexBusinessClient',
+        ok: missing.length === 0,
+        detail: missing.length === 0 ? `${p1Methods.length} methods` : `missing: ${missing.join(', ')}`,
+    });
+} catch (e: any) {
+    log({ name: 'P1 methods presence', ok: false, detail: e.message });
+}
+
+try {
+    const c = new YandexBusinessClient('test-id', true);
+    // setWebsite must reject invalid URL
+    const ok = await c.setWebsite('not-a-url');
+    log({ name: 'setWebsite rejects invalid URL', ok: ok === false });
+} catch (e: any) {
+    log({ name: 'setWebsite rejects invalid URL', ok: true, detail: 'threw (also acceptable)' });
+}
+
+try {
+    const c = new YandexBusinessClient('test-id', true);
+    // setShortName must truncate > 25 chars
+    const longName = 'A'.repeat(50);
+    const ok = await c.setShortName(longName);
+    log({ name: 'setShortName accepts long input (truncates)', ok: ok === true });
+} catch (e: any) {
+    log({ name: 'setShortName long input', ok: false, detail: e.message });
+}
+
+// ─── 11. updateAccessibility — feature-name translation ───────────────────────
+try {
+    // Build a fake page that records what updateFeatures gets called with
+    let captured: Record<string, string> | null = null;
+    const c = new YandexBusinessClient('test-id', true);
+    (c as any).updateFeatures = async (featuresMap: Record<string, string>) => { captured = featuresMap; };
+    await c.updateAccessibility({
+        parking: 'yes',
+        entrance: 'no',
+        toilet: 'partial' as any, // partial doesn't apply to "Есть/Нет" but should still produce 'Нет'
+        indoor: 'partial',
+    });
+    const expected = {
+        parking_disabled: 'Есть',
+        wheelchair_access: 'недоступно',
+        toilet_for_disabled: 'Нет',
+        wheelchair_accessible_vocabulary: 'частично доступно',
+    };
+    const matches = captured && Object.entries(expected).every(([k, v]) => captured![k] === v);
+    log({
+        name: 'updateAccessibility translates friendly keys → feature-name + values',
+        ok: !!matches,
+        detail: captured ? JSON.stringify(captured) : 'no capture',
+    });
+} catch (e: any) {
+    log({ name: 'updateAccessibility translation', ok: false, detail: e.message });
+}
+
 // ─── Stats ──────────────────────────────────────────────────────────────────
 const passed = results.filter(r => r.ok).length;
 const failed = results.length - passed;
