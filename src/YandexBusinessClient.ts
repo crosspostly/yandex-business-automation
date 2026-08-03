@@ -1012,4 +1012,280 @@ export class YandexBusinessClient {
   }
 
   async createArticle(data: ArticleData) { await this.createPublication(`${data.title}\n\n${data.content}`, data.photos); }
+
+  // ============================================================
+  // P1 methods: explicit, dedicated entry points for fields that
+  // were partially or not covered by updateBasicInfo / updateFeatures.
+  // Each one follows the same contract: navigate → find field → set
+  // value → optional save → optional read-back verification.
+  // ============================================================
+
+  /**
+   * Set the website (URL) field with strict validation.
+   * Cabinet URL field: H2 "Сайт и социальные сети" → first input.
+   */
+  async setWebsite(url: string): Promise<boolean> {
+    if (!url || !url.match(/^https?:\/\/.+/i)) {
+      console.log(`  ❌ setWebsite: invalid URL "${url}", must start with http:// or https://`);
+      return false;
+    }
+    console.log(`  🌐 setWebsite: "${url}"`);
+    if (this.dryRun) { console.log('  ⏩ DRY RUN'); return true; }
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await this.handleAuthAndCaptcha(page);
+      const ok = await this.fillAndVerify(page, 'website', url);
+      if (ok) {
+        const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+        if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+          await this.dispatchClick(page, saveBtn);
+          await page.waitForTimeout(8000);
+          console.log('  ✅ Website saved.');
+        }
+      }
+      return ok;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Update accessibility features (7 fields in cabinet "Доступность").
+   * map keys: parking | entrance | toilet | callButton | elevator | ramp | indoor
+   * map values: 'yes' | 'no' | 'partial'
+   */
+  async updateAccessibility(map: Record<string, 'yes' | 'no' | 'partial'>): Promise<void> {
+    // Mapping from friendly key → cabinet feature-name attribute.
+    const translate: Record<string, string> = {
+      parking: 'parking_disabled',
+      entrance: 'wheelchair_access',
+      toilet: 'toilet_for_disabled',
+      callButton: 'call_button',
+      elevator: 'elevator_wheelchair_accessible',
+      ramp: 'ramp',
+      indoor: 'wheelchair_accessible_vocabulary',
+    };
+    const featuresMap: Record<string, string> = {};
+    for (const [k, v] of Object.entries(map)) {
+      const featureName = translate[k];
+      if (!featureName) {
+        console.log(`  ⚠ updateAccessibility: unknown key "${k}", skipping`);
+        continue;
+      }
+      // Two features use radio groups with text labels; five use "Есть/Нет" buttons.
+      if (featureName === 'wheelchair_access') {
+        featuresMap[featureName] = v === 'yes' ? 'доступно' : 'недоступно';
+      } else if (featureName === 'wheelchair_accessible_vocabulary') {
+        featuresMap[featureName] = v === 'yes' ? 'доступно' : v === 'partial' ? 'частично доступно' : 'недоступно';
+      } else {
+        featuresMap[featureName] = v === 'yes' ? 'Есть' : 'Нет';
+      }
+    }
+    console.log(`  ♿ updateAccessibility: ${JSON.stringify(featuresMap)}`);
+    // Note: no dryRun guard here — updateFeatures handles it.
+    await this.updateFeatures(featuresMap);
+  }
+
+  /**
+   * Set organization name on 7 languages.
+   * map keys: en | be | kk | tr | uz | ar | he
+   * Each language button opens a separate input below.
+   */
+  async setI18nName(map: Record<string, string>): Promise<void> {
+    const langMap: Record<string, string> = {
+      en: 'На английском',
+      be: 'На белорусском',
+      kk: 'На казахском',
+      tr: 'На турецком',
+      uz: 'На узбекском',
+      ar: 'На арабском',
+      he: 'На иврите',
+    };
+    console.log(`  🌐 setI18nName: ${Object.keys(map).length} languages`);
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await this.handleAuthAndCaptcha(page);
+      await HumanBehavior.naturalScroll(page);
+
+      for (const [code, name] of Object.entries(map)) {
+        const buttonText = langMap[code];
+        if (!buttonText) {
+          console.log(`  ⚠ setI18nName: unknown language code "${code}", skipping`);
+          continue;
+        }
+        console.log(`    ${buttonText} = "${name}"`);
+        if (this.dryRun) continue;
+        const btn = page.locator(`button:has-text("${buttonText}")`).first();
+        if (await btn.isVisible({ timeout: 2000 }).catch(() => false)) {
+          await HumanBehavior.naturalClick(page, btn);
+          await HumanBehavior.sleep(800, 1500);
+          // The button reveals an inline input. Grab the newest visible empty input.
+          const input = page.locator('input[type="text"]:visible').last();
+          if (await input.isVisible({ timeout: 2000 }).catch(() => false)) {
+            await HumanBehavior.naturalClick(page, input);
+            await page.keyboard.press('Control+A');
+            await page.keyboard.press('Delete');
+            await HumanBehavior.typeLikeHuman(page, input, name);
+            await page.keyboard.press('Tab');
+            await HumanBehavior.sleep(500, 1000);
+          }
+        } else {
+          console.log(`    ⚠ button "${buttonText}" not found`);
+        }
+      }
+
+      if (!this.dryRun) {
+        const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+        if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+          await this.dispatchClick(page, saveBtn);
+          await page.waitForTimeout(8000);
+          console.log('  ✅ i18n names saved.');
+        }
+      }
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Set the "Short name" field (max 25 chars, auto-truncated).
+   */
+  async setShortName(name: string): Promise<boolean> {
+    if (!name) {
+      console.log('  ❌ setShortName: empty value');
+      return false;
+    }
+    if (name.length > 25) {
+      console.log(`  ⚠ setShortName: truncating to 25 chars (was ${name.length})`);
+      name = name.substring(0, 25);
+    }
+    console.log(`  🏷️ setShortName: "${name}"`);
+    if (this.dryRun) { console.log('  ⏩ DRY RUN'); return true; }
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await this.handleAuthAndCaptcha(page);
+      await HumanBehavior.naturalScroll(page);
+      const field = page.locator('.ya-business-input:has-text("Короткое название") input, label:has-text("Короткое название") + div input').first();
+      if (await field.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await HumanBehavior.naturalClick(page, field);
+        await page.keyboard.press('Control+A');
+        await page.keyboard.press('Delete');
+        await HumanBehavior.typeLikeHuman(page, field, name);
+        await page.keyboard.press('Tab');
+        await HumanBehavior.sleep(500, 1000);
+        const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+        if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+          await this.dispatchClick(page, saveBtn);
+          await page.waitForTimeout(8000);
+          console.log('  ✅ Short name saved.');
+        }
+        return true;
+      }
+      console.log('  ❌ setShortName: field not found');
+      return false;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Set currency. Default 'RUB'. Most Russian organizations are RUB-only.
+   */
+  async setCurrency(currency: 'RUB' | 'USD' | 'EUR' = 'RUB'): Promise<boolean> {
+    const labels: Record<string, string> = {
+      RUB: 'Российский рубль',
+      USD: 'Доллар США',
+      EUR: 'Евро',
+    };
+    const label = labels[currency];
+    console.log(`  💰 setCurrency: ${currency} (${label})`);
+    if (this.dryRun) { console.log('  ⏩ DRY RUN'); return true; }
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await this.handleAuthAndCaptcha(page);
+      await HumanBehavior.naturalScroll(page);
+      const btn = page.locator(`.ya-business-select-button:has-text("${label}"), button:has-text("${label}")`).first();
+      if (await btn.isVisible({ timeout: 2000 }).catch(() => false)) {
+        await HumanBehavior.naturalClick(page, btn);
+        await HumanBehavior.sleep(500, 1000);
+        // Dropdown options
+        const option = page.locator(`[role="option"]:has-text("${label}"), .ya-business-select-option:has-text("${label}")`).first();
+        if (await option.isVisible({ timeout: 2000 }).catch(() => false)) {
+          await HumanBehavior.naturalClick(page, option);
+          await HumanBehavior.sleep(500, 1000);
+        }
+        const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+        if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+          await this.dispatchClick(page, saveBtn);
+          await page.waitForTimeout(8000);
+          console.log('  ✅ Currency saved.');
+        }
+        return true;
+      }
+      console.log(`  ❌ setCurrency: button "${label}" not found`);
+      return false;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Extract promo widgets from /edit/promo/ — returns iframe codes for
+   * light/dark themes. Read-only, safe to call anytime.
+   */
+  async extractPromoWidgets(): Promise<{ lightEmbed: string; darkEmbed: string; theme: string } | null> {
+    console.log('  🎨 extractPromoWidgets');
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/promo/`);
+      await this.handleAuthAndCaptcha(page);
+      await HumanBehavior.sleep(2000, 3000);
+      const data = await page.evaluate(() => {
+        const textareas = Array.from(document.querySelectorAll('textarea'));
+        const embeds = textareas.map(t => t.value).filter(v => v.includes('<iframe'));
+        const radios = Array.from(document.querySelectorAll('input[type="radio"]'));
+        const checked = radios.find(r => (r as HTMLInputElement).checked);
+        return {
+          embeds,
+          theme: checked?.getAttribute('value') || 'light',
+        };
+      });
+      if (data.embeds.length >= 1) {
+        const result = {
+          lightEmbed: data.embeds[0],
+          darkEmbed: data.embeds[1] || data.embeds[0],
+          theme: data.theme,
+        };
+        console.log(`  ✅ theme=${result.theme}, lightEmbed length=${result.lightEmbed.length}`);
+        return result;
+      }
+      console.log('  ❌ extractPromoWidgets: no iframe embeds found');
+      return null;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Extract map embed iframe src from /edit/tools/.
+   * Read-only, safe to call anytime.
+   */
+  async extractMapEmbed(): Promise<{ embedSrc: string; hasConstructorLink: boolean } | null> {
+    console.log('  🗺️ extractMapEmbed');
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/tools/`);
+      await this.handleAuthAndCaptcha(page);
+      await HumanBehavior.sleep(2000, 3000);
+      const data = await page.evaluate(() => {
+        const iframes = Array.from(document.querySelectorAll('iframe'));
+        const mapIframe = iframes.find(f => (f as HTMLIFrameElement).src.includes('map-widget'));
+        const constructorBtn = Array.from(document.querySelectorAll('button, a')).find(b => b.textContent?.includes('Конструктор карт'));
+        return {
+          embedSrc: mapIframe ? (mapIframe as HTMLIFrameElement).src : '',
+          hasConstructorLink: !!constructorBtn,
+        };
+      });
+      if (data.embedSrc) {
+        console.log(`  ✅ embedSrc length=${data.embedSrc.length}, hasConstructorLink=${data.hasConstructorLink}`);
+        return data;
+      }
+      console.log('  ❌ extractMapEmbed: no map iframe found');
+      return null;
+    } finally { await page.close(); }
+  }
 }
