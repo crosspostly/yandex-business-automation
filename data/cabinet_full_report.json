@@ -1,0 +1,549 @@
+[
+  {
+    "name": "Данные",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/",
+    "screenshot": "data/cabinet_data.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      },
+      {
+        "label": "Время работы",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "круглосуточно",
+        "placeholder": "Введите в формате «Пн-Пт 9:00-18:00»"
+      },
+      {
+        "label": "Веб-сайт",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "https://clubika.ru/",
+        "placeholder": ""
+      },
+      {
+        "label": "ВКонтакте",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "nanobloger",
+        "placeholder": ""
+      },
+      {
+        "label": "Телефон",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "+7 (977) 033-07-72",
+        "placeholder": ""
+      },
+      {
+        "label": "Добавочный",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "Описание",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "Электронная почта",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "info@clubika.ru",
+        "placeholder": ""
+      },
+      {
+        "label": "Обычное название",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "Клубика",
+        "placeholder": ""
+      },
+      {
+        "label": "Короткое название0/25",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "Приволжский федеральный округ, Нижегородская область, городской округ Нижний Нов",
+        "placeholder": "Начните вводить адрес, а затем выберите из списка"
+      },
+      {
+        "label": "Комментарий к адресу: Этаж, номер офиса, и т.п.",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "Основная рубрика",
+        "tag": "INPUT",
+        "type": "search",
+        "value": "Маркетинговые услуги",
+        "placeholder": ""
+      },
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "search",
+        "value": "",
+        "placeholder": " "
+      },
+      {
+        "label": "Дата",
+        "tag": "INPUT",
+        "type": "tel",
+        "value": "04.08.2026",
+        "placeholder": "00.00.0000"
+      },
+      {
+        "label": "Открыто с",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "Открыто до",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "checkbox",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "Перерыв с",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "Перерыв до",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": ""
+      },
+      {
+        "label": "недоступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "value": "3501618483",
+        "placeholder": ""
+      },
+      {
+        "label": "доступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "value": "3501618482",
+        "placeholder": ""
+      },
+      {
+        "label": "недоступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "value": "3502132401",
+        "placeholder": ""
+      },
+      {
+        "label": "частично доступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "value": "3502132402",
+        "placeholder": ""
+      },
+      {
+        "label": "доступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "value": "3502132403",
+        "placeholder": ""
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Смотреть демо",
+      "Текущий статусРаботает",
+      "Показать все",
+      "Добавить режим работы",
+      "Добавить",
+      "Скрыть",
+      "Удалить",
+      "Редактировать входы",
+      "Сохранить изменения",
+      "Добавить день",
+      "На английском",
+      "На белорусском",
+      "На казахском",
+      "На турецком",
+      "На узбекском",
+      "На арабском",
+      "На иврите",
+      "Российский рубль",
+      "посещение с животными",
+      "Организационная формаОрганизационная форма",
+      "способ оплаты",
+      "акции",
+      "услуги интернет-маркетинга",
+      "маркетинговые услуги"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H3> Как будет выглядеть ваш бизнес с продвижением",
+      "<H2> Режим работы",
+      "<H2> Праздники и нерабочие дни",
+      "<H2> Сайт и социальные сети",
+      "<H2> Телефоны",
+      "<H2> Электронная почта",
+      "<H2> Название на разных языках",
+      "<H3> На русском",
+      "<H2> Расположение и входы",
+      "<H2> Рубрика",
+      "<H2> Особенности и реквизиты",
+      "<H3> Базовые",
+      "<H3> Маркетинговые услуги",
+      "<H3> Доступность",
+      "<H2> Базовые",
+      "<H3> Валюта",
+      "<H3> посещение с животными",
+      "<H3> Юридическая информация",
+      "<H2> Маркетинговые услуги",
+      "<H3> подарочный сертификат",
+      "<H3> способ оплаты",
+      "<H3> предварительная запись",
+      "<H3> Оплата картой",
+      "<H3> бесплатная консультация",
+      "<H3> мерчандайзинг",
+      "<H3> онлайн консультации",
+      "<H3> под ключ",
+      "<H3> поддержка 24/7",
+      "<H3> акции",
+      "<H3> услуги интернет-маркетинга",
+      "<H3> брендинг",
+      "<H3> Показывать блок \"Коротко о месте\"",
+      "<H3> Скрывать подписи у моей организации",
+      "<H3> Скрывать фотопои у моей организации",
+      "<H3> продажа практикумов и гайдов",
+      "<H3> Можно с собакой",
+      "<H3> копирайтинг",
+      "<H3> маркетинговые услуги",
+      "<H2> Доступность",
+      "<H3> парковка для людей с инвалидностью",
+      "<H3> доступность входа на инвалидной коляске",
+      "<H3> туалет для людей с инвалидностью",
+      "<H3> кнопка вызова персонала",
+      "<H3> лифт",
+      "<H3> пандус",
+      "<H3> доступность помещения на инвалидной коляске"
+    ]
+  },
+  {
+    "name": "Фото и видео",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/photos/",
+    "screenshot": "data/cabinet_photos.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Загрузить фото",
+      "Загрузить видео",
+      "Изменить порядок для профиля в Картах"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ]
+  },
+  {
+    "name": "Товары и услуги",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/price-lists/",
+    "screenshot": "data/cabinet_price-lists.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Добавить товары и услуги",
+      "Загрузить XLS/YML"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ]
+  },
+  {
+    "name": "Публикации",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/posts/",
+    "screenshot": "data/cabinet_posts.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      },
+      {
+        "label": "",
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "value": "",
+        "placeholder": "Расскажите о событиях, акциях и новостях — они появятся в карточке организации"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Создать",
+      "Добавить",
+      "Создать событие",
+      "Создать историю"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H2> Попробуйте новые форматы"
+    ]
+  },
+  {
+    "name": "Истории",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/stories/",
+    "screenshot": "data/cabinet_stories.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Изменить порядок"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ]
+  },
+  {
+    "name": "События",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/events/",
+    "screenshot": "data/cabinet_events.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Создать событие"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H2> Здесь пока нет событий"
+    ]
+  },
+  {
+    "name": "Акции",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/promotions/",
+    "screenshot": "data/cabinet_promotions.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Добавить акцию"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H1> Здесь пока нет акций"
+    ]
+  },
+  {
+    "name": "Доставка",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/delivery/",
+    "screenshot": "data/cabinet_delivery.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Перейти на страницу организаций"
+    ],
+    "headings": []
+  },
+  {
+    "name": "Отзывы",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/reviews/",
+    "screenshot": "data/cabinet_reviews.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Подключить"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ]
+  },
+  {
+    "name": "Рейтинг компании",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/rating-history/",
+    "screenshot": "data/cabinet_rating-history.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ]
+  },
+  {
+    "name": "Промоматериалы",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/promo/",
+    "screenshot": "data/cabinet_promo.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      },
+      {
+        "label": "Светлая тема",
+        "tag": "INPUT",
+        "type": "radio",
+        "value": "light",
+        "placeholder": ""
+      },
+      {
+        "label": "Тёмная тема",
+        "tag": "INPUT",
+        "type": "radio",
+        "value": "dark",
+        "placeholder": ""
+      },
+      {
+        "label": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139",
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+        "placeholder": ""
+      },
+      {
+        "label": "",
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+        "placeholder": ""
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Скачать",
+      "Светлая тема",
+      "Тёмная тема",
+      "Скопировать код"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ]
+  },
+  {
+    "name": "Карта на сайт",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/tools/",
+    "screenshot": "data/cabinet_tools.png",
+    "fields": [
+      {
+        "label": "",
+        "tag": "INPUT",
+        "type": "text",
+        "value": "",
+        "placeholder": "Поиск"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Скопировать",
+      "Перейти в Конструктор карт"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H3> Что ещё можно показать на карте"
+    ]
+  }
+]

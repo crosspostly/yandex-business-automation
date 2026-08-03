@@ -1,0 +1,1682 @@
+[
+  {
+    "name": "Данные",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      },
+      {
+        "label": "Время работы",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "Введите в формате «Пн-Пт 9:00-18:00»",
+        "value": "круглосуточно",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Веб-сайт",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "https://clubika.ru/",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "ВКонтакте",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "nanobloger",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Телефон",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "+7 (977) 033-07-72",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Добавочный",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Описание",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Электронная почта",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "info@clubika.ru",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Обычное название",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "Клубика",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Короткое название0/25",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "Начните вводить адрес, а затем выберите из списка",
+        "value": "Приволжский федеральный округ, Нижегородская область, городской округ Нижний Нов",
+        "className": "Textinput-Control"
+      },
+      {
+        "label": "Комментарий к адресу: Этаж, номер офиса, и т.п.",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Основная рубрика",
+        "tag": "INPUT",
+        "type": "search",
+        "name": "main-rubric",
+        "id": "",
+        "placeholder": "",
+        "value": "Маркетинговые услуги",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "search",
+        "name": "secondary-rubric",
+        "id": "",
+        "placeholder": " ",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Дата",
+        "tag": "INPUT",
+        "type": "tel",
+        "name": "",
+        "id": "",
+        "placeholder": "00.00.0000",
+        "value": "04.08.2026",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Открыто с",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Открыто до",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "checkbox",
+        "name": "",
+        "id": "holidaysCheckbox-0",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-checkbox__control"
+      },
+      {
+        "label": "Перерыв с",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "Перерыв до",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "",
+        "className": "ya-business-input__control ym-record-keys"
+      },
+      {
+        "label": "недоступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "3501618483",
+        "className": "ya-business-radio__control"
+      },
+      {
+        "label": "доступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "3501618482",
+        "className": "ya-business-radio__control"
+      },
+      {
+        "label": "недоступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "3502132401",
+        "className": "ya-business-radio__control"
+      },
+      {
+        "label": "частично доступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "3502132402",
+        "className": "ya-business-radio__control"
+      },
+      {
+        "label": "доступно",
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "3502132403",
+        "className": "ya-business-radio__control"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Смотреть демо",
+      "Текущий статусРаботает",
+      "Работает",
+      "БудниЕжедневноКруглосуточноВыходныеПерерыв",
+      "Будни",
+      "Ежедневно",
+      "Круглосуточно",
+      "Выходные",
+      "Перерыв",
+      "Показать все",
+      "Добавить режим работы",
+      "Добавить",
+      "Скрыть",
+      "Удалить",
+      "Редактировать входы",
+      "Сохранить изменения",
+      "Добавить день",
+      "На английском",
+      "На белорусском",
+      "На казахском",
+      "На турецком",
+      "На узбекском",
+      "На арабском",
+      "На иврите",
+      "Российский рубль",
+      "посещение с животными",
+      "Организационная формаОрганизационная форма",
+      "Организационная форма",
+      "способ оплаты",
+      "акции",
+      "услуги интернет-маркетинга",
+      "маркетинговые услуги",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу",
+      "Посмотреть все варианты",
+      "Напомнить позже"
+    ],
+    "headings": [
+      "<H3> Как будет выглядеть ваш бизнес с продвижением",
+      "<H2> Режим работы",
+      "<H2> Праздники и нерабочие дни",
+      "<H2> Сайт и социальные сети",
+      "<H2> Телефоны",
+      "<H2> Электронная почта",
+      "<H2> Название на разных языках",
+      "<H3> На русском",
+      "<H2> Расположение и входы",
+      "<H2> Рубрика",
+      "<H2> Особенности и реквизиты",
+      "<H3> Базовые",
+      "<H3> Маркетинговые услуги",
+      "<H3> Доступность",
+      "<H2> Базовые",
+      "<H3> Валюта",
+      "<H3> посещение с животными",
+      "<H3> Юридическая информация",
+      "<H2> Маркетинговые услуги",
+      "<H3> подарочный сертификат",
+      "<H3> способ оплаты",
+      "<H3> предварительная запись",
+      "<H3> Оплата картой",
+      "<H3> бесплатная консультация",
+      "<H3> мерчандайзинг",
+      "<H3> онлайн консультации",
+      "<H3> под ключ",
+      "<H3> поддержка 24/7",
+      "<H3> акции",
+      "<H3> услуги интернет-маркетинга",
+      "<H3> брендинг",
+      "<H3> Показывать блок \"Коротко о месте\"",
+      "<H3> Скрывать подписи у моей организации",
+      "<H3> Скрывать фотопои у моей организации",
+      "<H3> продажа практикумов и гайдов",
+      "<H3> Можно с собакой",
+      "<H3> копирайтинг",
+      "<H3> маркетинговые услуги",
+      "<H2> Доступность",
+      "<H3> парковка для людей с инвалидностью",
+      "<H3> доступность входа на инвалидной коляске",
+      "<H3> туалет для людей с инвалидностью",
+      "<H3> кнопка вызова персонала",
+      "<H3> лифт",
+      "<H3> пандус",
+      "<H3> доступность помещения на инвалидной коляске"
+    ],
+    "modals": []
+  },
+  {
+    "name": "Фото и видео",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/photos/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Загрузить фото",
+      "Загрузить видео",
+      "Изменить порядок для профиля в Картах",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/photos/",
+        "trigger": "Загрузить фото",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Загрузить фото",
+          "Загрузить видео",
+          "Изменить порядок для профиля в Картах",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика"
+        ]
+      },
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/photos/",
+        "trigger": "Загрузить видео",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Загрузить фото",
+          "Загрузить видео",
+          "Изменить порядок для профиля в Картах",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Товары и услуги",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/price-lists/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Добавить товары и услуги Загрузить XLS/YML",
+      "Добавить товары и услуги",
+      "Загрузить XLS/YML",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/price-lists/",
+        "trigger": "Добавить товары и услуги",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Добавить товары и услуги Загрузить XLS/YML",
+          "Добавить товары и услуги",
+          "Загрузить XLS/YML",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика"
+        ]
+      },
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/price-lists/",
+        "trigger": "Загрузить XLS/YML",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Добавить товары и услуги Загрузить XLS/YML",
+          "Добавить товары и услуги",
+          "Загрузить XLS/YML",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика"
+        ]
+      },
+      {
+        "openedFrom": "price-lists/",
+        "trigger": "first existing item (Footer-Item Footer-Item_type_links)",
+        "modalSelector": "(item detail)",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_changes",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_statistic",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_feedback_request_status",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_feedback_request_status_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "recommendations",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "premoderation",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "premoderation_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "discounts_and_events",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "discounts_and_events_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "tycoon_news",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+"
+        ],
+        "headings": []
+      }
+    ]
+  },
+  {
+    "name": "Публикации",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/posts/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      },
+      {
+        "label": "???",
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "name": "",
+        "id": "",
+        "placeholder": "Расскажите о событиях, акциях и новостях — они появятся в карточке организации",
+        "value": "",
+        "className": "ya-business-ui-textarea__control ym-record-keys"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Создать",
+      "Добавить",
+      "Создать событие",
+      "Создать историю",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H2> Попробуйте новые форматы"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/events",
+        "trigger": "Создать событие",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Создать событие",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика",
+          "<H2> Здесь пока нет событий"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Истории",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/stories/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Изменить порядок",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/stories/",
+        "trigger": "Изменить порядок",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Отмена",
+          "Сохранить порядок",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика",
+          "<H3> Изменение порядка"
+        ]
+      },
+      {
+        "openedFrom": "stories/",
+        "trigger": "first existing item (CompanyStoryPlate CompanyStoryPlate_view_new CompanyStoryPlate_type_add)",
+        "modalSelector": "(item detail)",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Отмена",
+          "Сохранить порядок",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика",
+          "<H3> Изменение порядка"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "События",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/events/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Создать событие",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H2> Здесь пока нет событий"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/events/",
+        "trigger": "Создать событие",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "Придумайте название события",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          },
+          {
+            "label": "???",
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-ui-textarea__control ym-record-keys"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "00:00",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "tel",
+            "name": "",
+            "id": "",
+            "placeholder": "00.00.0000",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "00:00",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "tel",
+            "name": "",
+            "id": "",
+            "placeholder": "00.00.0000",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Создать событие",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу",
+          "Выбрать"
+        ],
+        "headings": [
+          "<H4> Клубика",
+          "<H2> Здесь пока нет событий",
+          "<H2> Новое событие"
+        ]
+      },
+      {
+        "openedFrom": "events/",
+        "trigger": "first existing item (Footer-Item Footer-Item_type_links)",
+        "modalSelector": "(item detail)",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_changes",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_statistic",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_feedback_request_status",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_feedback_request_status_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "recommendations",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "premoderation",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "premoderation_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "discounts_and_events",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "discounts_and_events_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "tycoon_news",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+"
+        ],
+        "headings": []
+      }
+    ]
+  },
+  {
+    "name": "Акции",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/promotions/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Добавить акцию",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H1> Здесь пока нет акций"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/promotions/",
+        "trigger": "Добавить акцию",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          },
+          {
+            "label": "Начало",
+            "tag": "INPUT",
+            "type": "tel",
+            "name": "",
+            "id": "",
+            "placeholder": "00.00.0000",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          },
+          {
+            "label": "Окончание",
+            "tag": "INPUT",
+            "type": "tel",
+            "name": "",
+            "id": "",
+            "placeholder": "00.00.0000",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          },
+          {
+            "label": "Текст анонса",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          },
+          {
+            "label": "???",
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-ui-textarea__control ym-record-keys"
+          },
+          {
+            "label": "Ссылка на акцию (опционально)",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-input__control ym-record-keys"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Добавить акцию",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу",
+          "Загрузить",
+          "Запустить"
+        ],
+        "headings": [
+          "<H4> Клубика",
+          "<H1> Здесь пока нет акций",
+          "<H2> Акция",
+          "<H2> Акция"
+        ]
+      },
+      {
+        "openedFrom": "promotions/",
+        "trigger": "first existing item (Footer-Item Footer-Item_type_links)",
+        "modalSelector": "(item detail)",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          },
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_changes",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_statistic",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_feedback_request_status",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "company_feedback_request_status_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "recommendations",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "premoderation",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "premoderation_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "discounts_and_events",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "СМС",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "discounts_and_events_sms",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          },
+          {
+            "label": "Электронная почта",
+            "tag": "INPUT",
+            "type": "checkbox",
+            "name": "",
+            "id": "tycoon_news",
+            "placeholder": "",
+            "value": "",
+            "className": "ya-business-checkbox__control"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+"
+        ],
+        "headings": []
+      }
+    ]
+  },
+  {
+    "name": "Доставка",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/delivery/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Перейти на страницу организаций"
+    ],
+    "headings": [],
+    "modals": []
+  },
+  {
+    "name": "Отзывы",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/reviews/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Перейти к выбору бюджета",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ],
+    "modals": []
+  },
+  {
+    "name": "Рейтинг компании",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/rating/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Перейти на страницу организаций"
+    ],
+    "headings": [],
+    "modals": []
+  },
+  {
+    "name": "Промоматериалы",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/promo/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      },
+      {
+        "label": "Светлая тема",
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "light",
+        "className": "ya-business-radio__control"
+      },
+      {
+        "label": "Тёмная тема",
+        "tag": "INPUT",
+        "type": "radio",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "dark",
+        "className": "ya-business-radio__control"
+      },
+      {
+        "label": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139",
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+        "className": "ya-business-ui-textarea__control ym-record-keys"
+      },
+      {
+        "label": "Скопировать код",
+        "tag": "TEXTAREA",
+        "type": "textarea",
+        "name": "",
+        "id": "",
+        "placeholder": "",
+        "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+        "className": "ya-business-ui-clipboard__textarea"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Скачать",
+      "Светлая тема Тёмная тема",
+      "Светлая тема",
+      "Тёмная тема",
+      "Скопировать код",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/promo/",
+        "trigger": "Скопировать код",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          },
+          {
+            "label": "Светлая тема",
+            "tag": "INPUT",
+            "type": "radio",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "light",
+            "className": "ya-business-radio__control"
+          },
+          {
+            "label": "Тёмная тема",
+            "tag": "INPUT",
+            "type": "radio",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "dark",
+            "className": "ya-business-radio__control"
+          },
+          {
+            "label": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139",
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+            "className": "ya-business-ui-textarea__control ym-record-keys"
+          },
+          {
+            "label": "Скопировать код",
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+            "className": "ya-business-ui-clipboard__textarea"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Скачать",
+          "Светлая тема Тёмная тема",
+          "Светлая тема",
+          "Тёмная тема",
+          "Скопировать код",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика"
+        ]
+      },
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/promo/",
+        "trigger": "Скачать",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          },
+          {
+            "label": "Светлая тема",
+            "tag": "INPUT",
+            "type": "radio",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "light",
+            "className": "ya-business-radio__control"
+          },
+          {
+            "label": "Тёмная тема",
+            "tag": "INPUT",
+            "type": "radio",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "dark",
+            "className": "ya-business-radio__control"
+          },
+          {
+            "label": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139",
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+            "className": "ya-business-ui-textarea__control ym-record-keys"
+          },
+          {
+            "label": "Скопировать код",
+            "tag": "TEXTAREA",
+            "type": "textarea",
+            "name": "",
+            "id": "",
+            "placeholder": "",
+            "value": "<iframe src=\"https://yandex.ru/sprav/widget/rating-badge/139964443366?type=ratin",
+            "className": "ya-business-ui-clipboard__textarea"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Скачать",
+          "Светлая тема Тёмная тема",
+          "Светлая тема",
+          "Тёмная тема",
+          "Скопировать код",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Карта на сайт",
+    "url": "https://yandex.ru/sprav/139964443366/p/edit/tools/",
+    "fields": [
+      {
+        "label": "???",
+        "tag": "INPUT",
+        "type": "text",
+        "name": "text",
+        "id": "",
+        "placeholder": "Поиск",
+        "value": "",
+        "className": "yandex-header__input"
+      }
+    ],
+    "buttons": [
+      "7",
+      "99+",
+      "Скопировать",
+      "Перейти в Конструктор карт",
+      "Попробовать ещё раз",
+      "Подтвердите переход на новую страницу"
+    ],
+    "headings": [
+      "<H4> Клубика",
+      "<H3> Что ещё можно показать на карте"
+    ],
+    "modals": [
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/tools/",
+        "trigger": "Скопировать",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Скопировать",
+          "Перейти в Конструктор карт",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика",
+          "<H4> Копирование не выполнено. Пожалуйста, скопируйте текст вручную",
+          "<H3> Что ещё можно показать на карте"
+        ]
+      },
+      {
+        "openedFrom": "https://yandex.ru/sprav/139964443366/p/edit/tools/",
+        "trigger": "Перейти в Конструктор карт",
+        "modalSelector": "ya-chat-popup-ui",
+        "fields": [
+          {
+            "label": "???",
+            "tag": "INPUT",
+            "type": "text",
+            "name": "text",
+            "id": "",
+            "placeholder": "Поиск",
+            "value": "",
+            "className": "yandex-header__input"
+          }
+        ],
+        "buttons": [
+          "7",
+          "99+",
+          "Скопировать",
+          "Перейти в Конструктор карт",
+          "Попробовать ещё раз",
+          "Подтвердите переход на новую страницу"
+        ],
+        "headings": [
+          "<H4> Клубика",
+          "<H4> Копирование не выполнено. Пожалуйста, скопируйте текст вручную",
+          "<H3> Что ещё можно показать на карте"
+        ]
+      }
+    ]
+  }
+]
