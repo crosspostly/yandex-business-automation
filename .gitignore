@@ -4,3 +4,12 @@ cookies/*.json
 data/*.png
 .env
 data/organization.json
+
+# Auto-generated knowledge graph
+graphify-out/
+
+# Separate project, not part of yandexmap automation
+open-antigravity-patcher/
+
+# Archived diagnostic scripts (kept for reference, not actively used)
+# scripts/_diagnostics/
