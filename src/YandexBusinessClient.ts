@@ -26,6 +26,23 @@ export interface EventData { title: string; description: string; photoPath?: str
 export interface PromotionData { title: string; description: string; photoPath?: string; }
 export interface ArticleData { title: string; content: string; photos: string[]; }
 
+export interface RawReview {
+  id: string;
+  text: string;
+  rating?: number;
+  author?: string;
+  date?: string;
+  has_existing_reply: boolean;
+}
+
+export interface ReplyResult {
+  ok: boolean;
+  review_id: string;
+  dry_run: boolean;
+  text?: string;
+  error?: string;
+}
+
 export class YandexBusinessClient {
   private orgId: string;
   private browser: Browser | null = null;
@@ -997,17 +1014,135 @@ export class YandexBusinessClient {
       }
   }
 
+  /**
+   * Read-only: extract all reviews from /edit/reviews/ page.
+   * Uses real selectors (verified via cabinet scan 2026-08-03):
+   *   .Review           — review card
+   *   .Review-Text      — text body
+   *   .Review-UserName  — author name
+   *   .Review-Date      — date string
+   *   .Review-Rating*   — star rating (heuristic from class names)
+   *   .BusinessResponse — existing business reply (presence = has_existing_reply=true)
+   *   .ReviewsPage-HeadingReviewsCount — total count badge
+   */
+  async extractReviews(): Promise<{ reviews: RawReview[]; total_count: number | null }> {
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
+      await page.waitForTimeout(3000);
+
+      // Scroll to load all reviews (Yandex uses lazy loading)
+      for (let i = 0; i < 5; i++) {
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await page.waitForTimeout(800);
+      }
+
+      const data = await page.evaluate(() => {
+        const items = Array.from(document.querySelectorAll('.Review'));
+        const reviews = items.map((el, idx) => {
+          const text = el.querySelector('.Review-Text')?.textContent?.trim() || '';
+          const author = el.querySelector('.Review-UserName')?.textContent?.trim() || '';
+          const date = el.querySelector('.Review-Date')?.textContent?.trim() || '';
+          const hasReply = !!el.querySelector('.BusinessResponse, .Review-BusinessResponse');
+          // Rating: count filled star icons. Yandex uses class "_active" or aria-label with rating value.
+          // Try multiple heuristics: aria-label, filled svg, class-based counting.
+          let rating: number | undefined = undefined;
+          const ratingEl = el.querySelector('[class*="Rating" i]');
+          if (ratingEl) {
+            const ariaLabel = ratingEl.getAttribute('aria-label') || '';
+            const m = ariaLabel.match(/(\d)\s*(?:из|out of|\/)/i);
+            if (m) rating = parseInt(m[1], 10);
+            if (!rating) {
+              // Count filled stars (Yandex: stars with class containing "_active" or filled background)
+              const filled = el.querySelectorAll('[class*="Rating"] [class*="active" i], [class*="Rating"] svg[fill]:not([fill="none"])').length;
+              if (filled > 0 && filled <= 5) rating = filled;
+            }
+          }
+          return {
+            id: `review-${idx}-${Date.now()}`,
+            text,
+            author,
+            date,
+            has_existing_reply: hasReply,
+            rating,
+          };
+        }).filter(r => r.text.length > 0);
+
+        const totalText = document.querySelector('.ReviewsPage-HeadingReviewsCount')?.textContent || '';
+        const totalMatch = totalText.match(/(\d+)/);
+        return { reviews, total_count: totalMatch ? parseInt(totalMatch[1], 10) : null };
+      });
+
+      return data;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Write: post a single reply to a specific review by index.
+   * Uses real selectors:
+   *   .BusinessResponseDraft-Textarea     — composer textarea
+   *   .BusinessResponseDraft-SendButton   — send button
+   * Returns ReplyResult; in dryRun mode, no click is performed.
+   */
+  async postReply(reviewIndex: number, text: string): Promise<ReplyResult> {
+    const reviewId = `review-${reviewIndex}`;
+    if (this.dryRun) {
+      return { ok: true, review_id: reviewId, dry_run: true, text };
+    }
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
+      await page.waitForTimeout(2500);
+      // Scroll the list to the target review
+      const targetReview = page.locator('.Review').nth(reviewIndex);
+      await targetReview.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      // The .BusinessResponseDraft is rendered for every review card (Yandex shows AI draft area)
+      const draft = targetReview.locator('.BusinessResponseDraft');
+      const draftVisible = await draft.count();
+      if (draftVisible === 0) {
+        return { ok: false, review_id: reviewId, dry_run: false, error: 'No .BusinessResponseDraft for this review (may be a closed/spam review)' };
+      }
+      const textarea = draft.locator('.BusinessResponseDraft-Textarea').first();
+      await textarea.fill(text);
+      await page.waitForTimeout(300);
+      const sendBtn = draft.locator('.BusinessResponseDraft-SendButton').first();
+      await sendBtn.click();
+      await page.waitForTimeout(1500);
+      return { ok: true, review_id: reviewId, dry_run: false, text };
+    } catch (e: any) {
+      return { ok: false, review_id: reviewId, dry_run: false, error: e.message };
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Legacy template-only responder. Kept for backward compatibility.
+   * Iterates over ALL unreplied reviews (not just 1) and posts a single static template.
+   * Use postReply() for LLM-generated per-review responses.
+   * @deprecated Use extractReviews() + postReply() + LLM pipeline instead.
+   */
   async respondToReviews(template: string) {
     const page = await this.getPage();
     try {
       await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
-      const unreplied = page.locator('.ReviewItem:not(:has(.ReviewItem-Reply))');
-      const count = await unreplied.count();
-      for (let i = 0; i < Math.min(count, 1); i++) {
-          await unreplied.nth(i).locator('button:has-text("Ответить")').evaluate(el => (el as HTMLElement).click());
-          await page.locator('textarea').fill(template);
-          await page.locator('button:has-text("Отправить")').evaluate(el => (el as HTMLElement).click());
+      await page.waitForTimeout(2500);
+      const reviewCards = page.locator('.Review');
+      const total = await reviewCards.count();
+      let replied = 0;
+      for (let i = 0; i < total; i++) {
+        const card = reviewCards.nth(i);
+        const hasReply = await card.locator('.BusinessResponse, .Review-BusinessResponse').count();
+        if (hasReply > 0) continue;
+        const draft = card.locator('.BusinessResponseDraft');
+        if (await draft.count() === 0) continue;
+        await draft.locator('.BusinessResponseDraft-Textarea').first().fill(template);
+        if (!this.dryRun) {
+          await draft.locator('.BusinessResponseDraft-SendButton').first().click();
+        }
+        replied++;
+        await page.waitForTimeout(800);
       }
+      return { replied, total };
     } finally { await page.close(); }
   }
 
