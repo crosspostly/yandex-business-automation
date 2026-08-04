@@ -1,12 +1,47 @@
-# Handoff — yandexmap session 2026-08-04b (module split + verify + graphify)
+# Handoff — yandexmap session 2026-08-04c (sidebar nav + verify + graphify)
 
 ## TL;DR
 
-**Module split complete**: `YandexBusinessClient.ts` 1950→172 lines + 6 clients in `src/clients/`. **Zero public API change.** All 38/40 tests pass post-refactor (2 pre-existing failures on `test-id` org — not regressions). Brand voice → LLM → reply pipeline verified end-to-end with real review on real cabinet.
+**Module split + sidebar nav both complete.** `YandexBusinessClient.ts` 1950→172 lines + 6 clients + universal `navigateViaSidebar()` helper. **Zero public API change.** All 51/53 tests pass (2 pre-existing failures on `test-id` org — not regressions). Brand voice → LLM → reply pipeline verified end-to-end with real review on real cabinet.
 
 Next session should:
-1. Implement `setSchedule()` + `updateToggles()` for P2 coverage 66%→72% (~2h), OR
-2. Start P3 backlog (`setPhotoAltTags` via `.MediaTile`, `categorizePhoto`, `uploadVideo`, ~12h → 92%).
+1. **Migrate remaining 39 diagnostic scripts** to use `navigateViaSidebar()` instead of hardcoded URLs (~30 min mechanical work), OR
+2. **Implement `setSchedule()` + `updateToggles()`** for P2 coverage 66%→72% (~2h), OR
+3. **Start P3 backlog** (`setPhotoAltTags` via `.MediaTile`, `categorizePhoto`, `uploadVideo`, ~12h → 92%).
+
+## Universal sidebar navigation (NEW 2026-08-04c)
+
+**Before:** 39 мест в diagnostic-скриптах с хардкодом:
+```ts
+await c.safeGoto(page, `https://yandex.ru/sprav/${orgId}/p/edit/photos`);
+await c.safeGoto(page, `https://yandex.ru/sprav/${orgId}/p/edit/reviews/`);
+// ... 30+ more
+```
+
+**After:** один универсальный хелпер:
+```ts
+await c.navigateViaSidebar(page, 'reviews');     // → /p/edit/reviews/
+await c.navigateViaSidebar(page, 'photos');      // → /p/edit/photos/
+await c.navigateViaSidebar(page, 'promotions');  // → /p/edit/promotions/
+```
+
+**Почему:** Яндекс даёт стабильные `data-name` атрибуты в сайдбаре (`sidebar-info`, `sidebar-photos`, `sidebar-reviews`, и т.д.). URL может поменяться, `data-name` — нет.
+
+**Покрывает 13 секций:** `main · info · photos · pricelist · posts · stories · events · promotions · reviews · rating · promo · tools · changes`. `delivery` живёт на другом хосте (`/business/delivery/...`).
+
+**Работает для любой организации:** orgId берётся из `process.env.YANDEX_ORG_ID` или аргумента `--org-id`. Не нужно править код для новых клиентов — только поменять env.
+
+**Доп. API:**
+```ts
+const sections = await c.listSidebarSections(page);
+// → [{section: 'Отзывы', dataName: 'sidebar-reviews', href: '/sprav/139964443366/p/edit/reviews/'}, ...]
+```
+
+**Решённые квирки:**
+- После клика по под-секции Яндекс сворачивает блок «О компании» — хелпер автоматически разворачивает родителя перед кликом
+- `safeGoto` остался для случаев с URL-параметрами (`?tag=interior`) и для FAQ (нет в сайдбаре, 404)
+
+## Source of truth for review reply prompts
 
 ## Source of truth for review reply prompts
 

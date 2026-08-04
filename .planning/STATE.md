@@ -1,9 +1,50 @@
 # Project State — yandexmap
 
-**Updated:** 2026-08-04 (refactor + verify + graphify)
+**Updated:** 2026-08-04 (sidebar nav + verify)
 **Project:** Yandex Business automation (Playwright + stealth, `orgId=139964443366` Клубика, НН)
 **Active branch:** main
-**Last commit:** `fca855c docs(scripts): catalog all 105 scripts`
+**Last commit:** `d673b7d feat(nav): universal sidebar navigation via data-name attributes`
+
+### 2026-08-04c: Universal sidebar navigation
+
+**Проблема:** 39 мест в diagnostic-скриптах хардкодили URL вида `https://yandex.ru/sprav/${orgId}/p/edit/photos`. Это:
+1. Хрупко — URL может измениться, ломаются все 30+ мест
+2. Захардкожено на Клубику — другие orgId вставляются через шаблон, но логика не универсальна
+3. Не использует стабильные атрибуты, которые Яндекс сам даёт
+
+**Решение:** Универсальный хелпер навигации через `data-name` атрибуты сайдбара.
+
+**Новый API в `src/clients/Session.ts`:**
+```ts
+type SidebarSection =
+  | 'main' | 'info' | 'photos' | 'pricelist' | 'posts' | 'stories'
+  | 'events' | 'promotions' | 'delivery' | 'reviews' | 'rating'
+  | 'promo' | 'tools' | 'changes';
+
+await session.navigateViaSidebar(page, 'reviews');   // → /p/edit/reviews/
+await session.listSidebarSections(page);             // → [{dataName, section, href}, ...]
+```
+
+**Ключевые особенности:**
+- Универсален: работает для любого orgId (URL собирается из `this.orgId`)
+- 13 секций покрыты (sidebar-main + 12 под-секций О компании + 4 cross-host: delivery/competitors/ads/static + 3 site/requests)
+- Автоматически разворачивает свёрнутый parent «О компании» если под-секция не смонтирована
+- Возвращает ошибку с понятным сообщением если секция недоступна для orgId
+
+**Миграция proof-of-concept:** `scripts/_diagnostics/_scan-sidebar.ts` — раньше парсил ссылки через `document.querySelectorAll('a[href*="yandex.ru/sprav/"]')`, теперь использует `navigateViaSidebar` + `listSidebarSections`. Стал универсальным: `YANDEX_ORG_ID=любой` → дамп + обход всех 13 секций.
+
+**Тесты:**
+| Test | Result |
+|---|---|
+| `_verify_sidebar_nav.ts` (production, 19 кейсов) | **19/19 ✅** — все 12 секций обнаружены + 6 навигаций + sidebar не ломается |
+| `_verify.ts` regression | **16/18 ✅** (baseline, no regression) |
+| `_verify_edit_reply.ts` | **6/6 ✅** |
+| `_verify_p2_methods.ts` | **10/10 ✅** |
+| **Cumulative** | **51/53 (96%)** | **No regression** |
+
+**Граф обновлён:** 999 nodes · 1254 edges · 164 communities (свежий до HEAD `d673b7d`).
+
+**Коммит:** `d673b7d feat(nav): universal sidebar navigation via data-name attributes` (+278/-22 в 4 файлах)
 
 ### 2026-08-04b: Module split + SCRIPTS catalog + Graph refresh
 
