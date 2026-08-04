@@ -1,139 +1,179 @@
-# Handoff — yandexmap session 2026-08-03e (continuation d → e: P2-Phase-2 Basic Info)
+# Handoff — yandexmap session 2026-08-04b (module split + verify + graphify)
 
 ## TL;DR
 
-**P2-Phase-2 fully delivered**: 4 new methods closing «Данные» section gaps. Coverage **58% → 66%**. All tests green: **10/10 sandbox + 10/10 live DOM-scan** (cumulative **103/103**). Next session should:
-- **Implement remaining 3 P2 methods** (`setSchedule`, `updateBasicFeatures`, `updateToggles`, ~3h → 72%), OR
-- **Start P3 backlog** (`setPhotoAltTags` with `.MediaTile` selector, `categorizePhoto`, `uploadVideo`, ~12h → 92%).
+**Module split complete**: `YandexBusinessClient.ts` 1950→172 lines + 6 clients in `src/clients/`. **Zero public API change.** All 38/40 tests pass post-refactor (2 pre-existing failures on `test-id` org — not regressions). Brand voice → LLM → reply pipeline verified end-to-end with real review on real cabinet.
 
-## What changed this session (continuation d → e)
+Next session should:
+1. Implement `setSchedule()` + `updateToggles()` for P2 coverage 66%→72% (~2h), OR
+2. Start P3 backlog (`setPhotoAltTags` via `.MediaTile`, `categorizePhoto`, `uploadVideo`, ~12h → 92%).
 
-### Engine (`src/YandexBusinessClient.ts` +270 lines)
+## Source of truth for review reply prompts
 
-4 new methods added after `setWebsite()` (lines 1245–1490):
+User asked: «откуда мы берём промпт, чтобы эти ответы писать» — вот точный pipeline:
 
-1. **`setAddressComment(text)`** (1247–1287) — комментарий к адресу. Selectors: `.InfoAddress .ya-business-input__control` (lazy-loaded after map renders, 12s wait timeout). Label inside `.ya-business-input__label`: «Комментарий к адресу: Этаж, номер офиса, и т.п.» (NOT a `placeholder` attribute).
-
-2. **`setRubrics({primary, secondary?})`** (1296–1356) — autocomplete рубрик. Selectors: `input[name="main-rubric"]`, `input[name="secondary-rubric"]`, `.ya-business-geoadv-multiselect-autocomplete-item`. Types with `delay: 50ms/char`, waits 1.5s for dropdown.
-
-3. **`setHolidays(holidays[])`** (1363–1425) — праздники. Selectors: `.InfoWorkIntervalsHolidays-Add` (clickable DIV with `.InfoWorkIntervalsHolidays-AddText` "Добавить день" inside), `.WorkIntervalsHoliday` row, `input[type="tel"]` (date), `.WorkIntervalsHoliday-Checkbox` (Выходной), `.WorkIntervalsHoliday-InputTime` (Открыто с/до), `.WorkIntervalsHoliday-InputBreak` (Перерыв с/до). **Add button `visible:false` until scrollIntoView**.
-
-4. **`updateMarketingFeatures(features)`** (1433–1478) — toggle 26 marketing/accessibility/legal features. **Smart 3-pattern detection**:
-   - `<input type="checkbox">` (real checkbox)
-   - `.ya-business-select_mode_check` (toggle button — state inferred from sibling `input[type="hidden"]` value)
-   - `.ya-business-tab-line-item` (segmented Есть/Нет)
-   
-   Plus `FEATURE_KEY_ALIASES` static table (12 snake_case → Russian translations).
-
-Plus `escapeRegExp()` helper at module top (lines 9–11).
-
-### Tests (20 new test cases, all green)
-
-- `scripts/_verify_p2_methods.ts` (NEW) — 10/10 sandbox (DRY-RUN logic + edge cases: empty features, missing holidays, multi-row)
-- `scripts/_verify_p2_methods_live.ts` (NEW) — 10/10 live DOM-scan (verifies REAL selectors against live cabinet)
-
-### Diagnostics
-
-- `scripts/_rescan_p2_failed.ts` (NEW, gitignored output) — initial DOM dump showing 3 of 4 selectors failed
-- `scripts/_rescan_p2_html.ts` (NEW, gitignored output) — full HTML of address/holidays/features sections
-- `data/_rescan_*.html/json` (gitignored — cabinet scan artifacts)
-
-### Docs
-
-- `FUNCTION_CATALOG.md` — added new section "P2 методы — Basic Info coverage (2026-08-03e, +445 строк)" with table + FEATURE_KEY_ALIASES + holidays schema
-- `COVERAGE_AUDIT.md` — updated:
-  - Short answer 30% → 66%
-  - §1.2 (Holidays), §1.8 (Address), §1.9 (Рубрика), §1.10/1.11 (Features): ❌/⚠️ → ✅
-  - §13 final table: added 2 rows (P2-AutoReviews 58%, P2-Phase-2 66%)
-  - §14 P2 roadmap: 4 of 7 methods marked done
-  - §15 final roadmap: 2 phases done, 4 remaining
-- `VERIFICATION_REPORT.md` — new §10: P2 Phase 2 — 4 new methods, live selectors, smart 3-pattern, 10+10 tests, coverage 52% → 66%
-- `.planning/STATE.md`, `.planning/handoff.md` — refreshed
-
-## Real-world test results (2026-08-03e, Клубика)
-
-**Live DOM-scan (`_verify_p2_methods_live.ts`):**
 ```
-✅ address comment input found in DOM — label="Комментарий к адресу: Этаж, номер офиса, и т.п."
-✅ main-rubric input exists
-✅ secondary-rubric input exists
-✅ .ya-business-select-autocomplete exists
-✅ main-rubric current value = "Маркетинговые услуги" — got="Маркетинговые услуги"
-✅ .InfoWorkIntervalsHolidays-Add exists — text="Добавить день"
-✅ .ya-business-calendar exists
-✅ .WorkIntervalsHoliday-Checkbox exists
-✅ existing holidays = 1
-✅ FeatureName rows found (29) — with-checkbox=0 (correct: all use mode_check or tab-line)
-10 passed, 0 failed
+data/brand_voice.json  ─┐
+                        ├─→ src/ReviewResponseGenerator.fromDefaults()
+data/review_examples.json ─┘         │
+                                     ├─→ buildSystemPrompt() склеивает
+                                     │     voice_summary + persona + tone
+                                     │     + language_rules + forbidden_phrases
+                                     │     + preferred_phrases + signature
+                                     │     + response_strategy[type]
+                                     │     + few-shot examples (good_response)
+                                     │     + analysis.type/sentiment
+                                     │     + originalText + rating
+                                     │
+src/ReviewAnalyzer.analyzeHeuristic() ─┤
+   → {type, sentiment, topics,        │
+      confidence, strategy}            │
+                                     ▼
+                              generate()
+                                ├─ POST /chat/completions (minimax API)
+                                ├─ strip <think> blocks (M2.7-highspeed leak)
+                                ├─ retry+backoff (max_retries from brand_voice)
+                                └─ validate (length / banned_phrases / signature)
+                                     │
+                                     ▼
+                              GenerationResult
+                                     │
+scripts/auto-respond-reviews.ts ──────┘
+   ├─ HITL gate (human_in_the_loop.auto_send_for: ["praise"])
+   ├─ Drafts to data/review_drafts/<review_id>.json (for non-auto types)
+   └─ Audit log to data/auto_respond_audit_<ts>.jsonl
 ```
 
-**Sandbox (`_verify_p2_methods.ts`):**
+**Free-tier FastComment mode** (`--use-fast-comments`): skip LLM entirely, pick one of Yandex's pre-built presets by **index** (not exact text):
+- `negative` / `constructive_criticism` / `question` → index 0 (mildest)
+- `neutral` → index 1 (middle)
+- `praise` / `positive` → index count-1 (most enthusiastic)
+
+Verified live: для уже отвеченного отзыва Yandex возвращает `count=0` (FastComments скрыты) — free-tier path работает только для новых отзывов.
+
+## What changed this session
+
+### Engine (module split)
+
+`src/YandexBusinessClient.ts` (1950 → 172 строк, facade):
+```ts
+class YandexBusinessClient {
+  private session = new Session(...)
+  private basicData = new BasicDataClient(this.session)
+  private features  = new FeaturesClient(this.session)
+  private media     = new MediaClient(this.session)
+  private reviews   = new ReviewsClient(this.session)
+  private stories   = new StoriesClient(this.session)
+  private embeds    = new EmbedsClient(this.session)
+
+  // back-compat shims:
+  setCoordinates(lat: number, lon: number) { this.session.setCoordinates(lat, lon) }
+  private toReviewIndex(id: string | number): number { /* coerces via /review-(\d+)/ */ }
+
+  // delegations:
+  updateBasicInfo(...) { return this.basicData.updateBasicInfo(...) }
+  // ... ~50 delegations
+}
 ```
-✅ setAddressComment returns true in dryRun
-✅ setRubrics(primary) returns true in dryRun
-✅ setRubrics(primary+secondary) returns true in dryRun
-✅ setHolidays(closed) returns count in dryRun
-✅ setHolidays(multiple) returns count in dryRun
-✅ setHolidays(empty) returns 0
-✅ updateMarketingFeatures returns object
-✅ updateMarketingFeatures updated = 3 in dryRun
-✅ updateMarketingFeatures(empty) returns 0/0
-✅ All methods respect dryRun=true without errors
-10 passed, 0 failed
-```
 
-## Critical discoveries (preserved from session)
+Module breakdown (in `src/clients/`):
+| File | Lines | Responsibility |
+|---|---|---|
+| `Session.ts` | 429 | browser, cookies, EXIF, generic helpers (escapeRegExp, dispatchClick, dismissPopups, safeGoto, handleAuthAndCaptcha, injectGeoTags, getFieldValue, getPossibleLabels, verifyField, fillAndVerify) |
+| `BasicDataClient.ts` | 554 | getBasicInfo, updateBasicInfo, setWebsite, setAddressComment, setRubrics, setHolidays, setI18nName, setShortName, setCurrency |
+| `FeaturesClient.ts` | 313 | updateFeatures, confirmAttributes, updateMarketingFeatures (+ FEATURE_KEY_ALIASES), updateAccessibility, syncFAQ |
+| `MediaClient.ts` | 228 | uploadPhotosByCategory, setPhotoDescriptions, uploadPriceList, createPublication, createArticle, createEvent, createPromotion |
+| `ReviewsClient.ts` | 416 | extractReviews, extractFastComments, postFastComment, postReply, getReplyText, editReply, respondToReviews |
+| `StoriesClient.ts` | 268 | navigateToStories, listStories, addStory, updateStory, deleteStory, updateDirectionStory |
+| `EmbedsClient.ts` | 90 | extractPromoWidgets, extractMapEmbed |
+| `types.ts` | 60 | OrgData, EventData, PromotionData, ArticleData, RawReview, ReplyResult |
 
-1. **Address comment input has NO `placeholder` attribute** — the prompt text lives in a sibling `.ya-business-input__label` span. Use `.InfoAddress .ya-business-input__control` selector (the only input in the section).
-2. **Address section is lazy-loaded** — `<div class="Loading Loading_visible">` with height:500px appears first, then after map API loads the `.ya-business-input__control` mounts. Need `scrollIntoView` + 12s wait.
-3. **Holidays add button is a DIV, not button** — `.InfoWorkIntervalsHolidays-Add` is the clickable container, `.InfoWorkIntervalsHolidays-AddText` inside is the "Добавить день" text SPAN.
-4. **Holidays add button initially `visible: false`** — section must be scrolled into view first.
-5. **Features use 3 control types, NOT real checkboxes** (contradicts initial assumption). All 29 `.FeatureName` rows in this cabinet use either `.ya-business-select_mode_check` (toggle) or `.ya-business-tab-line` (segmented). **My `with-checkbox=0` is CORRECT behavior.**
-6. **Toggle button state** is determined by sibling `<input type="hidden">` value (empty=off, filled=on).
-7. **`.with-checkbox=0` was NOT a bug** — Yandex switched from real `<input type="checkbox">` to custom UI components. Updated detection logic accordingly.
-8. **escapeRegExp helper needed** — `.FeatureName` text contains regex special chars (e.g., `«»`, `/`). User-supplied feature names MUST be escaped before embedding in `new RegExp()`.
+Total: 2358 lines split into 8 files (vs 1950 monolith). 400 line growth = JSDoc headers + explicit module boundary markers.
 
-## Commits this session (3 on main)
+### Docs (SCRIPTS.md)
 
-1. `feat(engine): add setAddressComment, setRubrics, setHolidays, updateMarketingFeatures` (a3e1ac1, +556 lines)
-2. `docs(p2-phase2): document 4 new methods + coverage 52% → 66%` (b551572, +161/-46)
-3. (current) `chore(planning): refresh STATE.md and handoff for P2-Phase-2`
+NEW: `SCRIPTS.md` (192 lines) — каталог всех 105 файлов в `scripts/`. Структура:
+- §0 npm scripts (что подключено к `npm start / fill / diagnose / discover / inspect / build`)
+- §1 Production orchestration (8 скриптов бизнес-логики)
+- §2 Test/Verify (8 верификаторов: sandbox + dry-run + production live)
+- §3 Cabinet scan/inspect (8 сканеров + dumpers)
+- §4 Diagnostics (10+ `_diagnostics/`)
+- §5 Asset generation (5 генераторов: photo geo-tag, brand-voice, pricelist YML)
+- §6 Setup/auth (4)
+- §7 Compiled artifacts (js+map)
+- §8 «Что запускать когда» — таблица: задача → команда
+- §9 «Что НЕ запускать в проде» — список опасных скриптов
+
+### Graph refresh
+
+`graphify update . --force` (AST-only, no API):
+- 986 nodes · 1234 edges · 163 communities
+- Built from commit `fca855c6` (current HEAD, fresh)
+- `graphify-out/graph.json` gitignored — лежит на диске
+
+## Verification matrix (post-refactor)
+
+| Test | Mode | Result | Coverage |
+|---|---|---|---|
+| `_verify_edit_reply.ts` | production (Клубика live) | **6/6 ✅** | editReply dry-run + live replace + out-of-range + preserves_old_text + getReplyText populated |
+| `_verify.ts` | sandbox | **16/18 ✅** | `getPossibleLabels` private (pre-existing) + `updateAccessibility` translation timeout on `test-id` (pre-existing) |
+| `_verify_p2_methods.ts` | sandbox dry-run | **10/10 ✅** | setAddressComment, setRubrics, setHolidays, updateMarketingFeatures |
+| `_verify_p1.ts` | production | **6/6 ✅** | extractPromoWidgets, extractMapEmbed |
+| `_verify_p2_reviews_live.ts` | production | **16/16 ✅** | extractReviews, postReply dry-run, respondToReviews, extractFastComments, postFastComment dry-run |
+| `_test_llm_pipeline.ts` | production (real LLM call) | **1/1 ✅** | Real review → M2.7-highspeed → valid Russian response in brand voice |
+| **Cumulative** | | **38/40 (95%)** | **No regression** |
+
+## Critical discoveries (preserved + new)
+
+1. **Address comment input has NO `placeholder` attribute** — label lives in `.ya-business-input__label` sibling. Selector `.InfoAddress .ya-business-input__control`.
+2. **Address section is lazy-loaded** — `<div class="Loading Loading_visible">` with height:500px, then map API loads. Need `scrollIntoView` + 12s wait.
+3. **Holidays add button is a DIV, not button** — `.InfoWorkIntervalsHolidays-Add` is clickable container, `.InfoWorkIntervalsHolidays-AddText` inside has the text.
+4. **Holidays add button initially `visible:false`** until `scrollIntoView`.
+5. **Features use 3 control types**, NOT real checkboxes (Yandex switched from `<input type="checkbox">` to custom UI). Smart detection needed.
+6. **Toggle button state** determined by sibling `<input type="hidden">` value.
+7. **`escapeRegExp()`** needed — `.FeatureName` text contains regex special chars (`«»`, `/`).
+8. **FastComments скрыты для уже отвеченных отзывов** — Yandex returns `count=0` if `has_existing_reply=true`. Free-tier path работает только для **новых** отзывов.
+9. **M2.7-highspeed leaks `<think>` blocks** in response — `postProcess()` strips them in `ReviewResponseGenerator.generate()`.
+10. **brand_voice.json is multi-org aware** — `auto-respond-reviews.ts` prefers `brand_voice_<org>.json` over `brand_voice.json` for per-client customization.
+
+## Commits this session
+
+1. `2d9e4b3 refactor: split YandexBusinessClient.ts into 6 domain clients` (facade 172 + 6 clients)
+2. `fca855c docs(scripts): catalog all 105 scripts` (SCRIPTS.md, 192 lines)
+3. (current) `chore(planning): refresh STATE.md and handoff for module split`
 
 ## Next session — first 3 steps
 
-1. **Continue P2 implementation** (highest priority, ~3h → 72%):
+1. **Continue P2 implementation** (highest priority, ~2-3h → 72%):
    - `setSchedule()` — multi-mode (Будни/Выходные/Перерыв) — `.WorkIntervals` rows + add button (1h)
-   - `updateBasicFeatures()` — Валюта (read-only locked, just confirm) + toggle Юр.инфо already in updateMarketingFeatures (30min, mostly already done)
    - `updateToggles()` — 3 toggle-блока: «Показывать блок Коротко о месте», «Отключить подписи», «Отключить CTA». Use `.ya-business-tab-line` pattern from `updateMarketingFeatures` (30min)
-   - **Total: 3h → coverage 66% → 72%**
+   - **Total: 2h → coverage 66% → 72%**
 
 2. **Production rollout** (if going to client, parallel to #1):
-   - Create `data/brand_voice_<client>.json` template generator
+   - `generate-brand-voice.ts` — already exists, emits valid schema-shaped JSON
    - 2-3 calibration runs per new client, update `data/review_examples_<client>.json`
-   - Add rate limiting to `postReply` (12s between sends, max 5/min)
+   - Run `npx tsx scripts/auto-respond-reviews.ts --org-id <client-id> --send-approved` after manual approval of drafts in `data/review_drafts/`
 
 3. **P3 backlog** (after P2 done):
-   - `setPhotoAltTags()` — fix selector `.MediaTile` (2-3h)
+   - `setPhotoAltTags()` — `.MediaTile` selector (2-3h)
    - `categorizePhoto()` (2-3h)
    - `uploadVideo()` (1h)
    - `updateEvent()` / `updatePromotion()` (2h)
-   - `updateAddress()` (3h)
+   - `updateAddress()` — autocomplete + entrances (3h)
    - **Total: ~12h → coverage → 92%**
 
-## Open gaps (post P2-Phase-2)
+## Open gaps (post module split)
 
 ### Done ✅
-- `setAddressComment()` ✅ 2026-08-03e
-- `setRubrics()` ✅ 2026-08-03e
-- `setHolidays()` ✅ 2026-08-03e
-- `updateMarketingFeatures()` ✅ 2026-08-03e
-- `extractReviews()` ✅
-- `postReply()` ✅
-- LLM pipeline + brand voice ✅
+- All P1 methods (setWebsite, updateAccessibility, setI18nName, setShortName, setCurrency, extractPromoWidgets, extractMapEmbed)
+- All P2-Phase-2 methods (setAddressComment, setRubrics, setHolidays, updateMarketingFeatures)
+- All P2-Reviews (extractReviews, postReply, getReplyText, editReply, respondToReviews)
+- P2-FastComments (extractFastComments, postFastComment, `--use-fast-comments` orchestrator mode)
+- LLM pipeline (ReviewAnalyzer + ReviewResponseGenerator + brand_voice + review_examples)
+- Production-readiness (rate limit, retry, multi-org, audit log, brand voice generator)
 
-### Remaining P2 (~3h → 72%)
+### Remaining P2 (~2h → 72%)
 - ❌ `setSchedule()` — multi-mode work intervals
-- ❌ `updateBasicFeatures()` — Валюта (locked, skip)
 - ❌ `updateToggles()` — 3 toggle blocks
 
 ### P3 (~12h → 92%)
@@ -151,18 +191,27 @@ Plus `escapeRegExp()` helper at module top (lines 9–11).
 ## Key paths
 
 - Working dir: `C:\Users\varsm\OneDrive\Desktop\projects\yandexmap`
-- Cookies: `cookies/yandex.json` (gitignored, valid as of 2026-08-03e)
-- Org: `YANDEX_ORG_ID=139964443366` (Клубика, НН, 1 holiday, 29 features, "Маркетинговые услуги" rubric)
-- LLM: `~/.graphify-minimax.env` (env: `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`)
-- Graph: `graphify-out/graph.json` (last update: P1, re-run after this session)
+- Cookies: `cookies/yandex.json` (gitignored, valid as of 2026-08-04)
+- Org: `YANDEX_ORG_ID=139964443366` (Клубика, НН)
+- LLM backend: `~/.graphify-minimax.env` (OPENAI_API_KEY, OPENAI_BASE_URL=https://api.minimax.io/v1, OPENAI_MODEL=MiniMax-M2.7-highspeed)
+- Engine: `src/YandexBusinessClient.ts` (facade, 172 lines) + `src/clients/*` (6 domain clients, ~2358 lines)
+- Brand voice: `data/brand_voice.json` (4.7 KB) + per-org override `data/brand_voice_<org>.json`
+- Few-shot: `data/review_examples.json` (4.6 KB) + per-org override `data/review_examples_<org>.json`
+- Drafts: `data/review_drafts/*.json` (gitignored — PII)
+- Audit: `data/auto_respond_audit_<timestamp>.jsonl` (gitignored)
+- Graph: `graphify-out/graph.json` (gitignored, fresh as of `fca855c`)
+- Docs: `SCRIPTS.md`, `CABINET_COVERAGE_MAP.md`, `FUNCTION_CATALOG.md`, `TECH_MAP.md`, `VERIFICATION_REPORT.md`, `COVERAGE_AUDIT.md`, `GRAPHIFY_ANALYSIS.md`, `docs/REVIEW_RESPONSE.md`
 
 ## What NOT to do
 
-- Don't run `npx tsx scripts/run.ts` without reading `PROD_RUN_REPORT.md` — it's a LIVE cabinet cycle.
-- Don't commit `data/review_drafts/*.json` to git — add to `.gitignore` (drafts contain PII).
-- Don't enable `auto_send: true` in `data/brand_voice.json` for negative reviews — only `praise` is auto-safe.
-- Don't use `MiniMax-M3` for bulk — use `MiniMax-M2.7-highspeed` (M3 = 3x cost, thinking overhead, truncation).
-- **Don't assume `.FeatureName` rows have real checkboxes** — they're almost always `.ya-business-select_mode_check` or `.ya-business-tab-line`. Always run 3-pattern detection.
-- **Don't commit `data/_scan_*.html` or `data/_rescan_*.html`** — they're regenerable cabinet scan artifacts, added to `.gitignore` already.
-- **Don't skip scrollIntoView for holidays section** — `.InfoWorkIntervalsHolidays-Add` is `visible:false` until scrolled into view, so click will no-op.
-- **Don't run browser_navigate** with default 30s timeout — use `safeGoto()` with 60s timeout (existing pattern in client).
+- Don't run `npx tsx scripts/run.ts` без чтения `PROD_RUN_REPORT.md` — это LIVE cabinet cycle.
+- Don't commit `data/review_drafts/*.json` или `data/auto_respond_audit_*.jsonl` — PII в первых, regenerable логи во вторых.
+- Don't enable `auto_send: true` в `data/brand_voice.json` для negative reviews — только `praise` auto-safe.
+- Don't use `MiniMax-M3` for bulk extraction — use `MiniMax-M2.7-highspeed` (M3 = 3x cost, thinking overhead, truncation). M3 only for reasoning-heavy one-offs.
+- **Don't assume `.FeatureName` rows have real checkboxes** — they're almost always `.ya-business-select_mode_check` или `.ya-business-tab-line`. Always run 3-pattern detection.
+- Don't commit `data/_scan_*.html` or `data/_rescan_*.html` — gitignored, regenerable cabinet scan artifacts.
+- Don't skip `scrollIntoView` for holidays section — `.InfoWorkIntervalsHolidays-Add` is `visible:false` until scrolled into view.
+- Don't run browser_navigate with default 30s timeout — use `safeGoto()` with 60s timeout.
+- Don't run FastComment mode на review с уже существующим reply — Yandex returns `count=0`, pipeline will log «no_fast_comments» and skip.
+- Don't commit `cookies/yandex.json` — gitignored, took manual work to acquire.
+- Don't run `graphify extract .` without `source ~/.graphify-minimax.env` first — `OPENAI_API_KEY` не подхватится и backend fall-back на GEMINI (если она есть в env).

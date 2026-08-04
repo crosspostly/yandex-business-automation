@@ -1,9 +1,64 @@
 # Project State — yandexmap
 
-**Updated:** 2026-08-04
+**Updated:** 2026-08-04 (refactor + verify + graphify)
 **Project:** Yandex Business automation (Playwright + stealth, `orgId=139964443366` Клубика, НН)
 **Active branch:** main
-**Last commit:** (see `git log -1`)
+**Last commit:** `fca855c docs(scripts): catalog all 105 scripts`
+
+### 2026-08-04b: Module split + SCRIPTS catalog + Graph refresh
+
+**Refactor:** `src/YandexBusinessClient.ts` (1950 строк) → facade 172 строк + 6 клиентов в `src/clients/`:
+- `Session.ts` (429) — browser/cookies/EXIF + generic helpers
+- `BasicDataClient.ts` (554) — name/short/website/rubrics/holidays/currency/i18n/address-comment
+- `FeaturesClient.ts` (313) — features/attributes/FAQ/marketing/accessibility
+- `MediaClient.ts` (228) — photos/price-lists/publications/articles/events/promotions
+- `ReviewsClient.ts` (416) — extract/post/edit/fast-comments
+- `StoriesClient.ts` (268) — list/add/edit/delete/direction-stories
+- `EmbedsClient.ts` (90) — promo-widgets + map-embed extract
+- Zero public API change. Back-compat shims: `setCoordinates(lat,lon)`, `toReviewIndex()` для string|number reviewId, re-expose `injectGeoTags/getPage/safeGoto`.
+
+**Verification (post-refactor):**
+
+| Test | Result |
+|---|---|
+| `_verify_edit_reply.ts` (production, editReply 6 кейсов) | **6/6 ✅** |
+| `_verify.ts` (sandbox, 18) | **16/18 ✅** (2 pre-existing failures — `getPossibleLabels` private + `updateAccessibility` translation на test-id) |
+| `_verify_p2_methods.ts` (sandbox, 10 dry-run) | **10/10 ✅** |
+| `_verify_p1.ts` (production, extractPromo/MapEmbed) | **6/6 ✅** |
+| `_verify_p2_reviews_live.ts` (production, extract/post/fast-comments 16) | **16/16 ✅** |
+| `_test_llm_pipeline.ts` (production, real review → LLM) | **1/1 ✅** — сгенерировано «Спасибо, что были! Рады, что всё понравилось. Ждём вас снова — будет ещё лучше. — Команда Клубики» (M2.7-highspeed, 1380+233 tokens) |
+
+**Cumulative: 38/40 (2 pre-existing, no regression).**
+
+**Source of truth for review reply prompts** (откуда мы берём промпт, как просили):
+1. `data/brand_voice.json` (4.7 KB) — voice_summary + persona + tone (warmth/formality/enthusiasm/humor/expertise) + language_rules (length, emoji, person) + forbidden_phrases + preferred_phrases + signature + response_strategy (per type: praise/constructive/negative/question/spam) + llm_settings (provider=minimax, model_default=M2.7-highspeed, model_complex=M3) + human_in_the_loop
+2. `data/review_examples.json` (4.6 KB) — 5 few-shot примеров с good_response/bad_response, по типу отзыва
+3. `src/ReviewResponseGenerator.ts` — `fromDefaults(dataDir)` загружает обе; `buildSystemPrompt()` склеивает brand_voice + examples + анализ + originalText; `generate()` с retry + post-process (strip `<think>` blocks M2.7-highspeed leak) + validation (length/banned_phrases/signature)
+4. `src/ReviewAnalyzer.ts` — heuristic classifier (token-based, избегает substring-ловушек) + optional LLM для ambiguous
+5. `scripts/auto-respond-reviews.ts` — orchestrator: extract → analyze → generate OR FastComment pick → save drafts → HITL decision (auto_send только для `auto_send_for` типов, по умолчанию praise)
+
+**FastComment selection logic** (как просил — выбор по индексу, не по точному тексту):
+- `--use-fast-comments` — free-tier mode, no LLM, no token cost
+- Per-review heuristic на `extractFastComments(reviewIndex)`:
+  - `negative` / `constructive_criticism` / `question` → `index=0` (mildest/safest)
+  - `neutral` → `index=1` (or `count-1` если только 2 пресета)
+  - `praise` / `positive` → `index=count-1` (most enthusiastic)
+- HITL: даже в FastComment mode `auto_send` только для praise (чтобы не уехать в публичный негатив)
+- ⚠️ Live-тест показал: для review **с уже существующим reply** Yandex возвращает `count=0` (FastComments скрыты). Free-tier путь работает только для **новых** отзывов.
+
+**Graph refresh:**
+- `graphify update . --force` (no LLM, AST-only)
+- 986 nodes · 1234 edges · 163 communities (было 846/1022/144)
+- Built from commit `fca855c6`, current HEAD `fca855c` (fresh)
+- `graph.json` gitignored — лежит на диске в `graphify-out/`, не в репо
+
+**Документация:**
+- `SCRIPTS.md` (NEW, 192 строк) — каталог всех 105 скриптов: production / test / inspect / diagnostics / asset-gen / setup. «Что запускать когда» таблица + список НЕ запускать в проде.
+- `CABINET_COVERAGE_MAP.md` (existing) — 24-секции кабинета с mermaid + why-not-covered column.
+
+**Коммиты этой сессии:**
+- `2d9e4b3 refactor: split YandexBusinessClient.ts into 6 domain clients`
+- `fca855c docs(scripts): catalog all 105 scripts`
 
 ---
 
