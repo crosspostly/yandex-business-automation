@@ -11,10 +11,19 @@
  *   4. Log summary, write drafts/, optionally post approved
  *
  * Modes:
- *   --dry-run        Analyze + generate, do NOT post anything
- *   --send-approved  Post drafts that have been marked as approved (default: false)
- *   --use-llm        Use LLM for ambiguous classification (default: heuristic only)
- *   --max N          Process at most N reviews (default: all)
+ *   --dry-run           Analyze + generate, do NOT post anything (DEFAULT — safe)
+ *   --send-approved     Post drafts that have been marked as approved (requires explicit)
+ *   --use-llm           Use LLM for ambiguous classification (default: heuristic only)
+ *   --use-fast-comments Free-tier: pick one of Yandex's pre-built FastComments (no LLM)
+ *   --max N             Process at most N reviews (default: all)
+ *   --max-posts N       Safety cap when --send-approved is set (default: 5)
+ *   --rate-limit MS     Sleep between posts in MS (default: 12000 = 12s, Yandex limit ~5/min)
+ *   --retry N           Retry failed posts N times with exponential backoff (default: 3)
+ *   --org-id ID         Override org id (default: $YANDEX_ORG_ID or 139964443366)
+ *   --brand-voice PATH  Override brand voice config (default: data/brand_voice.json)
+ *   --examples PATH     Override few-shot examples (default: data/review_examples.json)
+ *
+ * Audit trail: each action logged to data/auto_respond_audit_<timestamp>.jsonl
  */
 import * as fs from 'fs';
 import * as path from 'path';
@@ -34,30 +43,81 @@ const useLLM = has('--use-llm');
 const useFastComments = has('--use-fast-comments');
 const sendApproved = has('--send-approved') && !has('--dry-run');
 const max = parseInt(get('--max', '1000')!, 10);
+const maxPosts = parseInt(get('--max-posts', '5')!, 10);
+const rateLimitMs = parseInt(get('--rate-limit', '12000')!, 10);
+const retries = parseInt(get('--retry', '3')!, 10);
 
 if (useLLM && useFastComments) {
   console.error('❌ --use-llm and --use-fast-comments are mutually exclusive');
   process.exit(1);
 }
 
-(async () => {
-  const orgId = process.env.YANDEX_ORG_ID || '139964443366';
+/** Sleep with exponential backoff retry helper. */
+async function sleep(ms: number): Promise<void> {
+  return new Promise(r => setTimeout(r, ms));
+}
 
-  // 1. Load configs
+async function withRetry<T>(fn: () => Promise<T>, label: string, attempts = retries): Promise<T | null> {
+  let lastErr: any = null;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const result = await fn();
+      if (i > 0) console.log(`   🔁 ${label} succeeded on attempt ${i + 1}`);
+      return result;
+    } catch (e: any) {
+      lastErr = e;
+      const delay = Math.pow(2, i) * 1000; // 1s, 2s, 4s
+      console.log(`   ⚠️  ${label} attempt ${i + 1}/${attempts} failed: ${e.message}; retrying in ${delay}ms`);
+      await sleep(delay);
+    }
+  }
+  console.error(`   ❌ ${label} gave up after ${attempts} attempts: ${lastErr?.message}`);
+  return null;
+}
+
+(async () => {
+  const orgId = get('--org-id') || process.env.YANDEX_ORG_ID || '139964443366';
+
+  // 1. Load configs (multi-org aware: try brand_voice_<org>.json first, fallback to brand_voice.json)
   const dataDir = path.resolve(process.cwd(), 'data');
-  const brandVoice = JSON.parse(fs.readFileSync(path.join(dataDir, 'brand_voice.json'), 'utf-8'));
-  const examples = JSON.parse(fs.readFileSync(path.join(dataDir, 'review_examples.json'), 'utf-8')).examples;
+  const explicitBrandVoice = get('--brand-voice');
+  const explicitExamples = get('--examples');
+  const brandVoicePath = explicitBrandVoice
+    || (fs.existsSync(path.join(dataDir, `brand_voice_${orgId}.json`))
+        ? path.join(dataDir, `brand_voice_${orgId}.json`)
+        : path.join(dataDir, 'brand_voice.json'));
+  const examplesPath = explicitExamples
+    || (fs.existsSync(path.join(dataDir, `review_examples_${orgId}.json`))
+        ? path.join(dataDir, `review_examples_${orgId}.json`)
+        : path.join(dataDir, 'review_examples.json'));
+  if (!fs.existsSync(brandVoicePath)) {
+    console.error(`❌ Brand voice not found: ${brandVoicePath}`);
+    console.error(`   Create one with: npx tsx scripts/generate-brand-voice.ts --name "..." --out ${path.relative(process.cwd(), path.join(dataDir, 'brand_voice_' + orgId + '.json'))}`);
+    process.exit(1);
+  }
+  const brandVoice = JSON.parse(fs.readFileSync(brandVoicePath, 'utf-8'));
+  const examples = JSON.parse(fs.readFileSync(examplesPath, 'utf-8')).examples;
   const generator = new ReviewResponseGenerator(brandVoice, examples);
-  const draftsDir = path.join(dataDir, 'review_drafts');
+  const draftsDir = path.join(dataDir, brandVoice.human_in_the_loop?.review_drafts_dir || 'review_drafts');
   fs.mkdirSync(draftsDir, { recursive: true });
 
   // 2. Init client (dryRun=true to never post during this orchestrator unless --send-approved is explicit)
   const client = new YandexBusinessClient(orgId, !sendApproved);
 
+  // 3. Audit log (append-only JSONL)
+  const auditFile = path.join(dataDir, `auto_respond_audit_${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`);
+  const auditLog = (event: Record<string, any>) => {
+    fs.appendFileSync(auditFile, JSON.stringify({ ts: new Date().toISOString(), ...event }) + '\n');
+  };
+
   console.log(`\n🚀 Auto-respond-reviews`);
   console.log(`   org=${orgId}`);
-  console.log(`   mode=${sendApproved ? 'SEND' : 'DRY-RUN'}`);
-  console.log(`   useLLM=${useLLM}, useFastComments=${useFastComments}, max=${max}\n`);
+  console.log(`   brand_voice=${path.relative(process.cwd(), brandVoicePath)}`);
+  console.log(`   examples=${path.relative(process.cwd(), examplesPath)}`);
+  console.log(`   mode=${sendApproved ? 'SEND' : 'DRY-RUN'}${sendApproved ? ` (max-posts=${maxPosts}, rate=${rateLimitMs}ms, retry=${retries})` : ''}`);
+  console.log(`   useLLM=${useLLM}, useFastComments=${useFastComments}, max=${max}`);
+  console.log(`   audit=${path.relative(process.cwd(), auditFile)}\n`);
+  auditLog({ event: 'start', org_id: orgId, mode: sendApproved ? 'SEND' : 'DRY-RUN', use_llm: useLLM, use_fast_comments: useFastComments, max });
 
   // 3. Extract reviews
   const extractResult = await client.extractReviews();
@@ -157,6 +217,9 @@ if (useLLM && useFastComments) {
 
     results.push({ review: r, analysis, generation, action, fastCommentIndex } as any);
 
+    // Audit per-review
+    auditLog({ event: 'classified', review_id: r.id, type: analysis.type, sentiment: analysis.sentiment, confidence: analysis.confidence, action });
+
     // Save draft file (whether or not we plan to auto-send)
     const draftFile = path.join(draftsDir, `${r.id}.json`);
     fs.writeFileSync(draftFile, JSON.stringify({
@@ -173,19 +236,39 @@ if (useLLM && useFastComments) {
   // 5. Post approved (only if --send-approved)
   let posted = 0, failed = 0;
   if (sendApproved) {
-    const toPost = results.filter(r => r.action === 'auto_send');
-    console.log(`\n📤 Posting ${toPost.length} approved replies (mode: ${useFastComments ? 'fast-comments' : 'llm-generated'})...`);
-    for (const r of toPost) {
+    let toPost = results.filter(r => r.action === 'auto_send');
+    if (toPost.length > maxPosts) {
+      console.log(`\n⚠️  ${toPost.length} candidates exceed --max-posts=${maxPosts} — truncating`);
+      toPost = toPost.slice(0, maxPosts);
+    }
+    console.log(`\n📤 Posting ${toPost.length} approved replies (mode: ${useFastComments ? 'fast-comments' : 'llm-generated'}, rate=${rateLimitMs}ms)...`);
+    for (let i = 0; i < toPost.length; i++) {
+      const r = toPost[i];
       if (!r.generation?.generated_text) continue;
       const idx = unreplied.findIndex(u => u.id === r.review.id);
       let post: { ok: boolean; error?: string };
-      if (useFastComments && r.fastCommentIndex !== null) {
-        post = await client.postFastComment(idx, r.fastCommentIndex);
+      const doPost = async () => {
+        if (useFastComments && r.fastCommentIndex !== null) {
+          return await client.postFastComment(idx, r.fastCommentIndex);
+        }
+        return await client.postReply(idx, r.generation!.generated_text!);
+      };
+      const result = await withRetry(doPost, `post ${r.review.id}`);
+      if (result && result.ok) {
+        posted++;
+        console.log(`   ✅ ${r.review.id} (${i + 1}/${toPost.length})`);
+        auditLog({ event: 'posted', review_id: r.review.id, type: r.analysis.type, text: r.generation.generated_text, mode: useFastComments ? 'fast-comments' : 'llm' });
       } else {
-        post = await client.postReply(idx, r.generation.generated_text);
+        failed++;
+        const errMsg = result?.error || 'unknown';
+        console.log(`   ❌ ${r.review.id}: ${errMsg}`);
+        auditLog({ event: 'failed', review_id: r.review.id, type: r.analysis.type, error: errMsg });
       }
-      if (post.ok) { posted++; console.log(`   ✅ ${r.review.id}`); }
-      else { failed++; console.log(`   ❌ ${r.review.id}: ${post.error}`); }
+      // Rate limit between posts (skip after last)
+      if (i < toPost.length - 1) {
+        console.log(`   ⏱️  Sleeping ${rateLimitMs}ms (rate limit)...`);
+        await sleep(rateLimitMs);
+      }
     }
   }
 
@@ -208,8 +291,10 @@ if (useLLM && useFastComments) {
   const summaryFile = path.join(dataDir, 'auto_respond_summary.json');
   fs.writeFileSync(summaryFile, JSON.stringify(summary, null, 2));
   console.log(`\n📊 Summary:`);
-  console.log(JSON.stringify(summary, null, 2));
-  console.log(`\n📄 Saved to ${path.relative(process.cwd(), summaryFile)}`);
+      console.log(JSON.stringify(summary, null, 2));
+      console.log(`\n📄 Saved to ${path.relative(process.cwd(), summaryFile)}`);
+      console.log(`📜 Audit log: ${path.relative(process.cwd(), auditFile)}`);
+      auditLog({ event: 'finish', summary });
 
-  process.exit(0);
-})().catch(e => { console.error('FATAL:', e); process.exit(1); });
+      process.exit(0);
+  })().catch(e => { console.error('FATAL:', e); process.exit(1); });

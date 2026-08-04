@@ -11,6 +11,7 @@ graphify-out/
 
 # Auto-response drafts (contain PII from real reviews + LLM-generated responses)
 data/review_drafts/
+data/auto_respond_audit_*.jsonl
 data/auto_respond_summary.json
 
 # Cabinet scan artifacts (regenerable from /scan)
