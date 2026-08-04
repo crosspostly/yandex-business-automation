@@ -7,6 +7,11 @@ import fs from 'fs';
 import piexif from 'piexifjs';
 import { HumanBehavior } from './HumanBehavior.js';
 
+/** Escape special RegExp characters so user-supplied strings can be safely embedded in a regex. */
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 chromium.use(stealth());
 
 export interface OrganizationData {
@@ -1241,6 +1246,317 @@ export class YandexBusinessClient {
         }
       }
       return ok;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Set the address comment (free-form text: Этаж, номер офиса, и т.п.).
+   * Verified selectors (live cabinet scan 2026-08-03):
+   *   - Section container: .InfoAddress
+   *   - Input: .InfoAddress .ya-business-input__control (lazy-loaded after map renders)
+   *   - Label: .ya-business-input__label text contains "Комментарий к адресу: Этаж, номер офиса, и т.п."
+   * Note: NO `placeholder` attribute — the prompt text lives in a sibling `.ya-business-input__label` span.
+   */
+  async setAddressComment(text: string): Promise<boolean> {
+    console.log(`  📍 setAddressComment: "${text}"`);
+    if (this.dryRun) { console.log('  ⏩ DRY RUN'); return true; }
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await page.waitForTimeout(2500);
+      // Scroll to address section (triggers lazy map+input load)
+      await page.evaluate(() => {
+        const el = document.querySelector('.InfoAddress');
+        if (el) el.scrollIntoView({ block: 'center' });
+      });
+      // Wait for map+comment input to mount (address loads lazily)
+      const commentInput = page.locator('.InfoAddress .ya-business-input__control').first();
+      try {
+        await commentInput.waitFor({ state: 'visible', timeout: 12000 });
+      } catch {
+        console.log('  ❌ setAddressComment: comment input did not appear (map lazy-load timeout)');
+        return false;
+      }
+      await commentInput.fill(text);
+      await page.waitForTimeout(400);
+      // Save
+      const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+      if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await this.dispatchClick(page, saveBtn);
+        await page.waitForTimeout(7000);
+        console.log('  ✅ Address comment saved.');
+        return true;
+      }
+      console.log('  ⚠️  setAddressComment: no save button visible');
+      return false;
+    } catch (e: any) {
+      console.log(`  ❌ setAddressComment: ${e.message}`);
+      return false;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Set the primary rubric and optionally a secondary rubric.
+   * Uses autocomplete UI (.ya-business-select-autocomplete).
+   * Real selectors (verified 2026-08-03): input[name="main-rubric"], input[name="secondary-rubric"].
+   * rubrics = { primary: 'Маркетинговые услуги', secondary?: '...' }
+   * Note: rubric names must match Yandex catalog; partial matches accepted.
+   */
+  async setRubrics(rubrics: { primary: string; secondary?: string }): Promise<boolean> {
+    console.log(`  📂 setRubrics: primary="${rubrics.primary}"${rubrics.secondary ? ', secondary="' + rubrics.secondary + '"' : ''}`);
+    if (this.dryRun) { console.log('  ⏩ DRY RUN'); return true; }
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await page.waitForTimeout(2500);
+      // Scroll to Рубрика section
+      await page.evaluate(() => {
+        const el = document.querySelector('#info-rubrics,[class*="Rubric" i]');
+        if (el) el.scrollIntoView({ block: 'center' });
+      });
+      await page.waitForTimeout(800);
+      // Primary rubric
+      const primaryInput = page.locator('input[name="main-rubric"]').first();
+      if (!(await primaryInput.count())) {
+        console.log('  ❌ setRubrics: primary rubric input not found');
+        return false;
+      }
+      await primaryInput.click();
+      await primaryInput.fill('');
+      await primaryInput.type(rubrics.primary, { delay: 50 });
+      // Wait for autocomplete dropdown
+      await page.waitForTimeout(1500);
+      const dropdownItem = page.locator('.ya-business-geoadv-multiselect-autocomplete-item, [class*="autocomplete-item" i]').first();
+      if (await dropdownItem.count()) {
+        await dropdownItem.click();
+        await page.waitForTimeout(500);
+      } else {
+        console.log('  ⚠️  setRubrics: no autocomplete dropdown appeared for primary');
+      }
+      // Secondary rubric (optional)
+      if (rubrics.secondary) {
+        const secondaryInput = page.locator('input[name="secondary-rubric"]').first();
+        if (await secondaryInput.count()) {
+          await secondaryInput.click();
+          await secondaryInput.fill('');
+          await secondaryInput.type(rubrics.secondary, { delay: 50 });
+          await page.waitForTimeout(1500);
+          const secondaryItem = page.locator('.ya-business-geoadv-multiselect-autocomplete-item').first();
+          if (await secondaryItem.count()) {
+            await secondaryItem.click();
+            await page.waitForTimeout(500);
+          }
+        }
+      }
+      // Save
+      const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+      if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await this.dispatchClick(page, saveBtn);
+        await page.waitForTimeout(7000);
+        console.log('  ✅ Rubrics saved.');
+        return true;
+      }
+      console.log('  ⚠️  setRubrics: no save button');
+      return false;
+    } catch (e: any) {
+      console.log(`  ❌ setRubrics: ${e.message}`);
+      return false;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Add holidays (day-offs or special hours).
+   * holidays = [{ date: '04.08.2026', closed?: boolean, openFrom?: string, openTo?: string, breakFrom?: string, breakTo?: string }]
+   * Real selectors (verified 2026-08-03):
+   *   - Add button: `.InfoWorkIntervalsHolidays-Add` (DIV container with `.InfoWorkIntervalsHolidays-AddText` "Добавить день" inside).
+   *   - Holiday row: `.WorkIntervalsHoliday`
+   *   - Date: `input[type="tel"]` placeholder "00.00.0000"
+   *   - Выходной checkbox: `.WorkIntervalsHoliday-Checkbox` (input type=checkbox)
+   *   - Time inputs: `.WorkIntervalsHoliday-InputTime` (Открыто с / Открыто до) and `.WorkIntervalsHoliday-InputBreak` (Перерыв с / Перерыв до)
+   *   - Delete: `.WorkIntervalsHoliday-Bin`
+   * Note: add button is `visible: false` until section is scrolled into view.
+   */
+  async setHolidays(holidays: Array<{ date: string; closed?: boolean; openFrom?: string; openTo?: string; breakFrom?: string; breakTo?: string }>): Promise<number> {
+    console.log(`  🎉 setHolidays: ${holidays.length} holidays`);
+    if (holidays.length === 0) return 0;
+    if (this.dryRun) { console.log('  ⏩ DRY RUN'); return holidays.length; }
+    const page = await this.getPage();
+    let added = 0;
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await page.waitForTimeout(2500);
+      // Scroll to Праздники section (mandatory — add button hidden otherwise)
+      const scrolled = await page.evaluate(() => {
+        const heading = Array.from(document.querySelectorAll('h2,h3,h4'))
+          .find(e => /Праздники и\s*нерабочие/i.test(e.textContent || ''));
+        if (heading) { heading.scrollIntoView({ block: 'center' }); return true; }
+        return false;
+      });
+      if (!scrolled) console.log('  ⚠️  holidays heading not found');
+      await page.waitForTimeout(1200);
+      for (const h of holidays) {
+        const addBtn = page.locator('.InfoWorkIntervalsHolidays-Add').first();
+        if (!(await addBtn.count())) { console.log(`  ⚠️  no add button`); break; }
+        await this.dispatchClick(page, addBtn);
+        await page.waitForTimeout(700);
+        // Find the newly created WorkIntervalsHoliday row (last one)
+        const rows = page.locator('.WorkIntervalsHoliday');
+        const rowCount = await rows.count();
+        const newRow = rows.nth(rowCount - 1);
+        // Date input (type=tel with placeholder "00.00.0000")
+        const dateInput = newRow.locator('input[type="tel"]').first();
+        if (await dateInput.count()) {
+          await dateInput.fill(h.date);
+          await page.waitForTimeout(150);
+        }
+        // If closed — check the "Выходной" checkbox
+        if (h.closed) {
+          const cb = newRow.locator('.WorkIntervalsHoliday-Checkbox').first();
+          if (await cb.count()) {
+            if (!(await cb.isChecked())) await this.dispatchClick(page, cb);
+          } else {
+            // Fallback: first checkbox in row
+            const fb = newRow.locator('input[type="checkbox"]').first();
+            if (await fb.count() && !(await fb.isChecked())) await this.dispatchClick(page, fb);
+          }
+        } else {
+          // Otherwise fill open hours (Открыто с, Открыто до, Перерыв с, Перерыв до)
+          const openFrom = newRow.locator('.WorkIntervalsHoliday-InputTime').first();
+          if (await openFrom.count() && h.openFrom) await openFrom.fill(h.openFrom);
+          const openTo = newRow.locator('.WorkIntervalsHoliday-InputTime').nth(1);
+          if (await openTo.count() && h.openTo) await openTo.fill(h.openTo);
+          const breakFrom = newRow.locator('.WorkIntervalsHoliday-InputBreak').first();
+          if (await breakFrom.count() && h.breakFrom) await breakFrom.fill(h.breakFrom);
+          const breakTo = newRow.locator('.WorkIntervalsHoliday-InputBreak').nth(1);
+          if (await breakTo.count() && h.breakTo) await breakTo.fill(h.breakTo);
+        }
+        await page.waitForTimeout(400);
+        added++;
+      }
+      // Save once at end
+      const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+      if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await this.dispatchClick(page, saveBtn);
+        await page.waitForTimeout(7000);
+        console.log(`  ✅ ${added}/${holidays.length} holidays saved.`);
+      } else {
+        console.log(`  ⚠️  no save button after holidays`);
+      }
+      return added;
+    } catch (e: any) {
+      console.log(`  ❌ setHolidays: ${e.message}`);
+      return added;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Update marketing/business features (~26 toggles in "Особенности и реквизиты").
+   * features = { 'посещение с животными': true, 'Wi-Fi': false, 'подарочный сертификат': true, ... }
+   *
+   * Real selectors (verified 2026-08-03):
+   *   - Row container: `.InfoBlockCarcass-Row` (parent of `.FeatureName` + control)
+   *   - Feature name label: `.FeatureName` (29 rows)
+   *   - Control type 1 — real checkbox: `input[type="checkbox"]`
+   *   - Control type 2 — toggle button: `.ya-business-select_mode_check` containing `.ya-business-select-button`
+   *     (current state inferred from sibling `input[type="hidden"]` value: empty=off, filled=on)
+   *   - Control type 3 — segmented control: `.ya-business-tab-line-item` with text "Есть"/"Нет"
+   *   - Sample names: "посещение с животными", "Wi-Fi", "подарочный сертификат", "Оплата картой",
+   *                   "способ оплаты", "предварительная запись", "бесплатная консультация", "Юридическая информация", "Валюта".
+   *
+   * Keys can be RUSSIAN feature names OR snake_case aliases (see FEATURE_KEY_ALIASES).
+   */
+  static readonly FEATURE_KEY_ALIASES: Record<string, string> = {
+    wifi: 'Wi-Fi',
+    animals: 'посещение с животными',
+    parking: 'парковка',
+    delivery: 'доставка',
+    gift: 'подарочный сертификат',
+    'gift-certificate': 'подарочный сертификат',
+    prepayment: 'предварительная запись',
+    'free-consult': 'бесплатная консультация',
+    'card-payment': 'Оплата картой',
+    'payment-methods': 'способ оплаты',
+    legal: 'Юридическая информация',
+    currency: 'Валюта',
+  };
+
+  async updateMarketingFeatures(features: Record<string, boolean>): Promise<{ updated: number; skipped: number }> {
+    console.log(`  🔘 updateMarketingFeatures: ${Object.keys(features).length} features`);
+    if (this.dryRun) {
+      console.log('  ⏩ DRY RUN');
+      return { updated: Object.keys(features).length, skipped: 0 };
+    }
+    const page = await this.getPage();
+    let updated = 0, skipped = 0;
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+      await page.waitForTimeout(2500);
+      // Scroll to Особенности section
+      await page.evaluate(() => {
+        const el = Array.from(document.querySelectorAll('h2,h3,h4'))
+          .find(e => /Особенности и\s*реквизиты/i.test(e.textContent || ''));
+        if (el) el.scrollIntoView({ block: 'center' });
+      });
+      await page.waitForTimeout(800);
+      for (const [rawName, value] of Object.entries(features)) {
+        // Translate snake_case alias → Russian label (if alias exists)
+        const name = YandexBusinessClient.FEATURE_KEY_ALIASES[rawName] ?? rawName;
+        // Each FeatureName lives inside its own .InfoBlockCarcass-Row together with the control.
+        const row = page.locator('.InfoBlockCarcass-Row', {
+          has: page.locator('.FeatureName', { hasText: new RegExp(escapeRegExp(name), 'i') }),
+        }).first();
+        if (!(await row.count())) { skipped++; continue; }
+        // Detect control type. Yandex uses 3 patterns (verified 2026-08-03):
+        //   1. `<input type="checkbox">` — simple boolean toggle.
+        //   2. `.ya-business-select_mode_check` — toggle button (click once to set, click again to clear).
+        //   3. `.ya-business-tab-line` — segmented control with "Есть"/"Нет" (or similar) options.
+        const cb = row.locator('input[type="checkbox"]').first();
+        const toggleBtn = row.locator('.ya-business-select_mode_check .ya-business-select-button').first();
+        const tabYes = row.locator('.ya-business-tab-line-item:has-text("Есть")').first();
+        const tabNo = row.locator('.ya-business-tab-line-item:has-text("Нет")').first();
+        if (await cb.count()) {
+          const isChecked = await cb.isChecked();
+          if (isChecked !== value) {
+            await this.dispatchClick(page, cb);
+            await page.waitForTimeout(200);
+          }
+          updated++;
+        } else if (await toggleBtn.count()) {
+          // Toggle-button: assume state inferred by checking if hidden input value is empty or filled.
+          const hidden = row.locator('input[type="hidden"]').first();
+          const currentValue = (await hidden.count()) ? await hidden.inputValue() : '';
+          const isOn = !!currentValue;
+          if (isOn !== value) {
+            await this.dispatchClick(page, toggleBtn);
+            await page.waitForTimeout(250);
+          }
+          updated++;
+        } else if (await tabYes.count() || await tabNo.count()) {
+          const target = value ? tabYes : tabNo;
+          if (await target.count()) {
+            await this.dispatchClick(page, target);
+            await page.waitForTimeout(200);
+          } else {
+            skipped++;
+            continue;
+          }
+          updated++;
+        } else {
+          skipped++;
+          continue;
+        }
+      }
+      // Save
+      const saveBtn = page.locator('button:has-text("Сохранить"), button:has-text("Сохранить изменения")').first();
+      if (await saveBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+        await this.dispatchClick(page, saveBtn);
+        await page.waitForTimeout(7000);
+        console.log(`  ✅ ${updated} features updated, ${skipped} skipped.`);
+      }
+      return { updated, skipped };
+    } catch (e: any) {
+      console.log(`  ❌ updateMarketingFeatures: ${e.message}`);
+      return { updated, skipped };
     } finally { await page.close(); }
   }
 

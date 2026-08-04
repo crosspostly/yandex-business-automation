@@ -16,6 +16,10 @@ data/auto_respond_summary.json
 # Cabinet scan artifacts (regenerable from /scan)
 data/cabinet_deep2_report.json
 data/_scan_deep2_*.html
+data/_scan_*.html
+data/_scan_*.json
+data/_rescan_*.html
+data/_rescan_*.json
 
 # Separate project, not part of yandexmap automation
 open-antigravity-patcher/
