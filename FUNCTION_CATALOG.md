@@ -143,11 +143,12 @@
 | `ReviewAnalyzer.analyzeBatch(reviews, options)` | src/ReviewAnalyzer.ts:194 | Batch с автоматическим LLM-fallback для `confidence < 0.5`. |
 | `ReviewResponseGenerator.fromDefaults(dataDir)` | src/ReviewResponseGenerator.ts:104 | Загружает `brand_voice.json` + `review_examples.json` из `data/`. |
 | `ReviewResponseGenerator.generate(analysis, originalText, rating)` | src/ReviewResponseGenerator.ts:248 | Полный цикл: prompt → LLM → post-process (strip `<think>` + truncate + signature) → validate → retry. 3 попытки со строгим промптом. |
-| `scripts/auto-respond-reviews.ts` | scripts/ | Orchestrator: extract → analyze → generate → save drafts → decide (auto_send / human_review / mark_spam) → опционально post. Поддерживает `--dry-run` / `--send-approved` / `--use-llm` / `--max N`. |
+| `scripts/auto-respond-reviews.ts` | scripts/ | Orchestrator: extract → analyze → generate → save drafts → decide (auto_send / human_review / mark_spam) → опционально post. Поддерживает `--dry-run` / `--send-approved` / `--use-llm` / `--use-fast-comments` / `--max N` / `--max-posts N` (safety) / `--rate-limit MS` (12s) / `--retry N` (3 attempts with backoff) / `--org-id` / `--brand-voice PATH`. Пишет JSONL audit log `data/auto_respond_audit_<timestamp>.jsonl`. |
 | `scripts/_verify_p2_reviews.ts` | scripts/ | 37 sandbox-тестов (pure logic, no network, no LLM). **37/37 passed**. |
 | `scripts/_verify_p2_reviews_live.ts` | scripts/ | 8 live DRY_RUN-тестов против org 139964443366. **8/8 passed**. |
 | `scripts/_test_llm_pipeline.ts` | scripts/ | End-to-end демо: показывает heuristic + LLM-генерацию + validation для каждого отзыва в кабинете. |
 | `data/brand_voice.json` | data/ | Конфиг бренда: voice_summary, voice_attributes, forbidden_phrases, preferred_phrases, signature, response_strategy (по типу), llm_settings (model, temperature, max_tokens, max_retries, validation), human_in_the_loop (auto_send / approval_required). |
+| `scripts/generate-brand-voice.ts` | scripts/ | NEW 2026-08-04. CLI template generator для новых клиентов: `--name --niche --tone --formality --enthusiasm --signature --auto-send --out PATH`. Эмитит валидный `brand_voice.json` с TODO-плейсхолдерами для ручной правки. |
 | `data/review_examples.json` | data/ | Few-shot примеры: по 2-3 на тип (praise, negative, mixed, question, neutral). Используются в user-prompt. |
 | `data/review_drafts/` | data/ | Каждый unreplied review → `data/review_drafts/{id}.json` с full context для human review. |
 

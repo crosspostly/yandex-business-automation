@@ -1,6 +1,6 @@
 # Project State — yandexmap
 
-**Updated:** 2026-08-03e
+**Updated:** 2026-08-04
 **Project:** Yandex Business automation (Playwright + stealth, `orgId=139964443366` Клубика, НН)
 **Active branch:** main
 **Last commit:** (see `git log -1`)
@@ -106,10 +106,38 @@
 
 **Покрытие: 58% → ~66%** (добавлено 7 полей: address-comment, primary-rubric, secondary-rubric, holidays[date], holidays[openFrom/To], holidays[breakFrom/To], marketing-features[26]). См. `COVERAGE_AUDIT.md` §1.2/§1.8/§1.9/§1.10/§1.11.
 
-**Закоммичено (4 коммита на main):**
+### 2026-08-04: P2-Phase-3 — Production-readiness for Reviews
+
+Auto-respond-reviews закалён в прод. Делает безопасным deploy для реальных клиентов.
+
+**Что добавлено:**
+1. **`scripts/auto-respond-reviews.ts`** (+115 строк):
+   - `--org-id ID` — override org id (по умолчанию $YANDEX_ORG_ID или Клубика)
+   - `--brand-voice PATH` — override brand voice (default: `brand_voice_<org>.json` если существует, иначе `brand_voice.json`)
+   - `--examples PATH` — same fallback для few-shot examples
+   - `--max-posts N` — safety cap (default: 5) для --send-approved mode
+   - `--rate-limit MS` — sleep между постами (default: 12000ms = 12s, Yandex limit ~5/min)
+   - `--retry N` — exponential backoff retry (default: 3, 1s/2s/4s)
+   - **Audit log** — `data/auto_respond_audit_<timestamp>.jsonl` (one event per action: start/classified/posted/failed/finish)
+
+2. **`scripts/generate-brand-voice.ts`** (NEW, 140 строк) — template generator для новых клиентов:
+   - CLI: `--name --niche --tone --formality --enthusiasm --signature --auto-send --out PATH`
+   - Эмитит валидный `brand_voice.json` с 12 required keys + TODO placeholders
+
+3. **`scripts/_verify_p2_prod.ts`** (NEW, 7 tests) — unit тесты для новых фич
+
+**Тесты:**
+| Test | Result |
+|---|---|
+| `_verify_p2_prod.ts` (NEW, 7 cases) | **7/7 ✅** |
+| Regression: `_verify_p2_reviews.ts` (37) + `_verify_p2_methods.ts` (10) + live tests (27) | **74/74 ✅** |
+| Cumulative total | 95/95 ✅ |
+
+**Закоммичено (5 коммитов на main с начала сессии):**
 1. `feat(engine): add setAddressComment, setRubrics, setHolidays, updateMarketingFeatures` (a3e1ac1)
 2. `docs(p2-phase2): document 4 new methods + coverage 52% → 66%` (b551572)
-3. + текущие STATE.md / handoff.md refresh (планируется)
+3. `chore(planning): refresh STATE.md and handoff for P2-Phase-2` (03881cc)
+4. `feat(reviews): production-readiness — rate limit, retry, multi-org, audit log` (83688ec)
 
 ---
 

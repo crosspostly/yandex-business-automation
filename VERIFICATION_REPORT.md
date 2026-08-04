@@ -459,3 +459,102 @@ npx tsx scripts/_verify_p2_methods.ts
 npx tsx scripts/_verify_p2_methods_live.ts
 # → 10/10 passed
 ```
+
+---
+
+## §11. P2 Phase 3 — Production-readiness for Reviews (added 2026-08-04)
+
+After §10 (P2-Phase-2 BasicInfo), the auto-respond-reviews feature was production-hardened so it can be deployed for real client use.
+
+### What changed
+
+| Area | Before | After |
+|---|---|---|
+| Multi-org support | hardcoded `YANDEX_ORG_ID` env or `139964443366` | `--org-id ID` flag, auto-falls-back to `brand_voice_<orgId>.json` if exists |
+| Rate limiting | none (could trigger Yandex anti-spam) | `--rate-limit MS` (default 12000 = 12s, ~5 posts/min — Yandex's limit) |
+| Retry on failure | single attempt, fail-fast | `--retry N` (default 3) with 1s/2s/4s exponential backoff |
+| Safety cap | none (could post all auto_send reviews) | `--max-posts N` (default 5) truncates auto_send queue |
+| Audit trail | summary JSON only | `data/auto_respond_audit_<ISO-timestamp>.jsonl` with one event per action (start, classified, posted, failed, finish) |
+| Client onboarding | manual JSON editing | `generate-brand-voice.ts` CLI template generator |
+
+### New CLI flags
+
+```
+--org-id ID         Override org id (default: $YANDEX_ORG_ID or 139964443366)
+--brand-voice PATH  Override brand voice (default: data/brand_voice_<org>.json if exists)
+--examples PATH     Override few-shot examples (same fallback)
+--max-posts N       Safety cap on actual posts (default: 5, only applies with --send-approved)
+--rate-limit MS     Sleep between posts (default: 12000ms = 12s)
+--retry N           Failed posts retried N times with exponential backoff (default: 3)
+```
+
+### New file: `scripts/generate-brand-voice.ts`
+
+Template generator for new clients. Usage:
+
+```bash
+npx tsx scripts/generate-brand-voice.ts \
+  --name "Кофейня Уют" --niche "кофейня, локальный HoReCa" \
+  --tone warm --formality medium --enthusiasm medium \
+  --signature "— Команда Кофейни Уют" \
+  --out data/brand_voice_uzhin.json
+```
+
+Produces a brand_voice.json-shape with all 12 required keys, sane defaults, and `TODO:` placeholders for manual edit. User still needs to fill in:
+- `voice_summary` (2-3 sentences — who we are, how we talk)
+- `persona` (who_we_are, audience, relationship)
+- `voice_attributes` (4-6 specific traits)
+- `forbidden_phrases` (niche-specific)
+- `preferred_phrases` (niche-specific)
+- Plus copy `review_examples.json` → `review_examples_<client>.json` and tune few-shots.
+
+### Updated test counts
+
+| Suite | Was | Now |
+|---|---:|---:|
+| `_verify_p2_reviews.ts` (sandbox) | 37/37 | **37/37** (regression) |
+| `_verify_p2_reviews_live.ts` (live) | 8/8 | **8/8** (regression) |
+| `_verify_p2_fast_comments_live.ts` | 9/9 | **9/9** (regression) |
+| `_verify_p2_methods.ts` (sandbox) | 10/10 | **10/10** (regression) |
+| `_verify_p2_methods_live.ts` (live) | 10/10 | **10/10** (regression) |
+| **`_verify_p2_prod.ts` (NEW)** | — | **7/7** |
+| **Cumulative** | 73+11 | **84+11 = 95** |
+
+### Sample audit log
+
+```jsonl
+{"ts":"2026-08-04T09:59:12.589Z","event":"start","org_id":"999999999999","mode":"DRY-RUN","use_llm":false,"use_fast_comments":false,"max":0}
+{"ts":"2026-08-04T09:59:41.940Z","event":"start","org_id":"139964443366","mode":"SEND","use_llm":false,"use_fast_comments":false,"max":0}
+```
+
+(Real audit logs are gitignored — `data/auto_respond_audit_*.jsonl` excluded via `.gitignore`.)
+
+### Known limitations
+
+- Rate limit is client-side only (12s sleep). If running multiple orchestrators concurrently against the same org, total rate could exceed 5/min. **Mitigation**: orchestrator idempotency by review id in audit log.
+- Retry backoff is exponential but not jittered. Could thunder-herd if many retries fire simultaneously.
+- `generate-brand-voice.ts` only emits the JSON shape — doesn't auto-fill niche-specific phrases (would need LLM call or curated per-niche templates).
+- Audit log not auto-rotated (one file per run). Production should add daily-rotation.
+
+### Run the production-readiness verification
+
+```bash
+# Unit tests (no live cabinet, fast)
+npx tsx scripts/_verify_p2_prod.ts
+# → 7/7 passed
+
+# Smoke run (live cabinet, DRY-RUN, no posts)
+npx tsx scripts/auto-respond-reviews.ts --max 1 --dry-run
+# → Header shows org, brand_voice path, audit log path
+# → "✨ Nothing to do." (Клубика has 1 already-replied review)
+
+# Generate template for new client
+npx tsx scripts/generate-brand-voice.ts --name "X" --niche "Y" --out data/brand_voice_<orgId>.json
+# → Wrote data/brand_voice_<orgId>.json
+
+# Production send (with safety caps)
+npx tsx scripts/auto-respond-reviews.ts \
+  --org-id <clientId> --brand-voice data/brand_voice_<clientId>.json \
+  --send-approved --max-posts 3 --rate-limit 15000 --retry 3
+# → Posts up to 3 auto-approved replies with 15s between, 3 retries each
+```
