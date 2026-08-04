@@ -31,8 +31,14 @@ const has = (flag: string) => args.includes(flag);
 
 const dryRun = has('--dry-run') || !has('--send-approved');
 const useLLM = has('--use-llm');
+const useFastComments = has('--use-fast-comments');
 const sendApproved = has('--send-approved') && !has('--dry-run');
 const max = parseInt(get('--max', '1000')!, 10);
+
+if (useLLM && useFastComments) {
+  console.error('❌ --use-llm and --use-fast-comments are mutually exclusive');
+  process.exit(1);
+}
 
 (async () => {
   const orgId = process.env.YANDEX_ORG_ID || '139964443366';
@@ -51,7 +57,7 @@ const max = parseInt(get('--max', '1000')!, 10);
   console.log(`\n🚀 Auto-respond-reviews`);
   console.log(`   org=${orgId}`);
   console.log(`   mode=${sendApproved ? 'SEND' : 'DRY-RUN'}`);
-  console.log(`   useLLM=${useLLM}, max=${max}\n`);
+  console.log(`   useLLM=${useLLM}, useFastComments=${useFastComments}, max=${max}\n`);
 
   // 3. Extract reviews
   const extractResult = await client.extractReviews();
@@ -81,10 +87,52 @@ const max = parseInt(get('--max', '1000')!, 10);
 
     let generation: GenerationResult | null = null;
     let action = 'skip';
+    let fastCommentIndex: number | null = null;
 
     if (analysis.is_spam || analysis.type === 'spam') {
       action = 'mark_spam';
       console.log(`   🚫 Spam, no reply`);
+    } else if (useFastComments) {
+      // ---- Free-tier mode: pick one of Yandex's pre-built FastComments by index ----
+      // Yandex varies the suggestions per review sentiment. We pick by index
+      // (not by exact text) to stay robust against Yandex's wording changes.
+      // Index 0 = mildest/safest, Index 2 = strongest/enthusiastic.
+      const fc = await client.extractFastComments(i);
+      const count = fc.comments.length;
+      if (count === 0) {
+        action = 'no_fast_comments';
+        console.log(`   ⚠️  No FastComments available for this review (Yandex didn't render presets)`);
+      } else {
+        // Pick index by heuristic sentiment
+        // - negative / constructive_criticism / question → index 0 (mildest, safest)
+        // - neutral → index 1 (middle)
+        // - praise / positive → last available index (most enthusiastic)
+        if (analysis.sentiment === 'negative' || analysis.type === 'constructive_criticism' || analysis.type === 'question') {
+          fastCommentIndex = 0;
+        } else if (analysis.sentiment === 'positive' || analysis.type === 'praise') {
+          fastCommentIndex = count - 1;
+        } else {
+          fastCommentIndex = Math.min(1, count - 1);
+        }
+        const chosen = fc.comments[fastCommentIndex];
+        console.log(`   📋 FastComments available: ${count}, picked index ${fastCommentIndex}: "${chosen}"`);
+        // Simulate generation result shape so downstream code stays uniform
+        generation = {
+          review_id: r.id,
+          generated_text: chosen,
+          attempts: 1,
+          validation: { passed: true, length_ok: true, no_banned_phrases: true, has_signature: false, issues: [] },
+          model_used: 'fast-comment',
+          cost_estimate: { prompt_tokens: 0, completion_tokens: 0 },
+        };
+        // Free tier quota is precious: auto-send only for explicit praise (Yandex's presets are short and safe)
+        const hitl = brandVoice.human_in_the_loop;
+        if (analysis.type === 'praise' && hitl.auto_send_for.includes('praise')) {
+          action = 'auto_send';
+        } else {
+          action = 'human_review';
+        }
+      }
     } else {
       generation = await generator.generate(analysis, r.text, r.rating);
       totalCostTokens.prompt += generation.cost_estimate.prompt_tokens;
@@ -107,7 +155,7 @@ const max = parseInt(get('--max', '1000')!, 10);
       }
     }
 
-    results.push({ review: r, analysis, generation, action });
+    results.push({ review: r, analysis, generation, action, fastCommentIndex } as any);
 
     // Save draft file (whether or not we plan to auto-send)
     const draftFile = path.join(draftsDir, `${r.id}.json`);
@@ -116,6 +164,7 @@ const max = parseInt(get('--max', '1000')!, 10);
       analysis,
       generation,
       action,
+      fastCommentIndex,
       created_at: new Date().toISOString(),
     }, null, 2));
     console.log(`   💾 ${path.relative(process.cwd(), draftFile)}`);
@@ -124,11 +173,17 @@ const max = parseInt(get('--max', '1000')!, 10);
   // 5. Post approved (only if --send-approved)
   let posted = 0, failed = 0;
   if (sendApproved) {
-    console.log(`\n📤 Posting ${results.filter(r => r.action === 'auto_send').length} approved replies...`);
-    for (const r of results) {
-      if (r.action !== 'auto_send' || !r.generation?.generated_text) continue;
+    const toPost = results.filter(r => r.action === 'auto_send');
+    console.log(`\n📤 Posting ${toPost.length} approved replies (mode: ${useFastComments ? 'fast-comments' : 'llm-generated'})...`);
+    for (const r of toPost) {
+      if (!r.generation?.generated_text) continue;
       const idx = unreplied.findIndex(u => u.id === r.review.id);
-      const post = await client.postReply(idx, r.generation.generated_text);
+      let post: { ok: boolean; error?: string };
+      if (useFastComments && r.fastCommentIndex !== null) {
+        post = await client.postFastComment(idx, r.fastCommentIndex);
+      } else {
+        post = await client.postReply(idx, r.generation.generated_text);
+      }
       if (post.ok) { posted++; console.log(`   ✅ ${r.review.id}`); }
       else { failed++; console.log(`   ❌ ${r.review.id}: ${post.error}`); }
     }
@@ -139,6 +194,7 @@ const max = parseInt(get('--max', '1000')!, 10);
     org_id: orgId,
     timestamp: new Date().toISOString(),
     mode: sendApproved ? 'SEND' : 'DRY-RUN',
+    use_fast_comments: useFastComments,
     total_reviews: extractResult.reviews.length,
     total_count_badge: extractResult.total_count,
     unreplied: unreplied.length,
@@ -146,7 +202,7 @@ const max = parseInt(get('--max', '1000')!, 10);
     by_action: results.reduce((acc, r) => { acc[r.action] = (acc[r.action] || 0) + 1; return acc; }, {} as Record<string, number>),
     by_type: results.reduce((acc, r) => { acc[r.analysis.type] = (acc[r.analysis.type] || 0) + 1; return acc; }, {} as Record<string, number>),
     posted, failed,
-    cost_estimate: totalCostTokens,
+    cost_estimate: useFastComments ? { prompt_tokens: 0, completion_tokens: 0, note: 'free (Yandex FastComments)' } : totalCostTokens,
     drafts_dir: path.relative(process.cwd(), draftsDir),
   };
   const summaryFile = path.join(dataDir, 'auto_respond_summary.json');

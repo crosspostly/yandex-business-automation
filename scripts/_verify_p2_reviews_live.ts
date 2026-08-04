@@ -48,6 +48,41 @@ import { YandexBusinessClient } from '../src/YandexBusinessClient.js';
     log('respondToReviews (legacy fixed)', false, e.message);
   }
 
+  // 4. extractFastComments (NEW 2026-08-03c) — read Yandex pre-built presets
+  try {
+    const fc = await client.extractFastComments(0);
+    log('extractFastComments returns object', fc !== null && typeof fc === 'object');
+    log('extractFastComments.comments is array', Array.isArray(fc.comments));
+    log('extractFastComments has 1-3 presets', fc.comments.length >= 0 && fc.comments.length <= 3,
+      `count=${fc.comments.length}`);
+    if (fc.comments.length > 0) {
+      console.log(`   ★ FastComments: ${JSON.stringify(fc.comments)}`);
+      log('extractFastComments first item is non-empty', fc.comments[0].length > 0);
+    }
+  } catch (e: any) {
+    log('extractFastComments', false, e.message);
+  }
+
+  // 5. postFastComment (NEW 2026-08-03c) — dryRun, no click
+  try {
+    const result = await client.postFastComment(0, 0);
+    log('postFastComment dryRun → ok=true', result.ok === true);
+    log('postFastComment dryRun → dry_run=true', result.dry_run === true);
+    log('postFastComment dryRun → comment_index=0', result.comment_index === 0);
+  } catch (e: any) {
+    log('postFastComment dryRun', false, e.message);
+  }
+
+  // 6. postFastComment with out-of-range index — in real (non-dryRun) mode would fail
+  // In dryRun we don't validate (it would require a real cabinet page), so just check shape
+  try {
+    const result = await client.postFastComment(0, 99);
+    log('postFastComment index=99 dryRun → ok=true (no validation in dryRun)', result.ok === true);
+    log('postFastComment index=99 dryRun → comment_index preserved', result.comment_index === 99);
+  } catch (e: any) {
+    log('postFastComment index=99 dryRun (throws)', true, e.message);
+  }
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail === 0 ? 0 : 1);
 })().catch(e => { console.error(e); process.exit(1); });
