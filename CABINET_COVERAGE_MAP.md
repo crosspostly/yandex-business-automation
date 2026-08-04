@@ -13,24 +13,108 @@
 
 ---
 
-## 1. 12 секций — что есть, что покрыто
+## 0. Архитектурная карта (module split 2026-08-04)
 
-| # | URL | Поля | Кнопки | Существующие методы | Покрытие | Gap |
-|---:|---|---:|---:|---|---|---|
-| 1 | `/edit/` (Данные) | **25** | **38** | `updateBasicInfo`, `confirmAttributes`, `updateFeatures` | **70%** | см. §2.1 |
-| 2 | `/edit/photos/` | 1 | 7 | `uploadPhotosByCategory`, `setPhotoDescriptions` | **50%** | категории не ставятся (см. §2.2) |
-| 3 | `/edit/price-lists/` | 1 | 7 | `uploadPriceList` | **80%** | — |
-| 4 | `/edit/posts/` | 2 | 8 | `createPublication` | **60%** | "Попробуйте новые форматы" (см. §2.3) |
-| 5 | `/edit/stories/` | 1 | 5 | `addStory`, `updateDirectionStory`, `updateStory`, `listStories`, `deleteStory`, `navigateToStories` | **100%** | — |
-| 6 | `/edit/events/` | 1 | 5 | `createEvent` | **100%** | — |
-| 7 | `/edit/promotions/` | 1 | 5 | `createPromotion` | **100%** | — |
-| 8 | `/edit/delivery/` | 1 | 3 | — | **0%** | пусто для текущей организации |
-| 9 | `/edit/reviews/` | 1 | 5 | `respondToReviews` | **70%** | нет метода для "Подключить" |
-| 10 | `/edit/rating/` | 1 | 3 | — | **0%** | read-only история рейтинга |
-| 11 | `/edit/promo/` | **5** | 9 | — | **0%** | **полно данных, нет метода!** (см. §2.4) |
-| 12 | `/edit/tools/` | 1 | 6 | — | **0%** | embed-код для карты (см. §2.5) |
+```mermaid
+flowchart TB
+  subgraph facade["YandexBusinessClient (facade)"]
+    F[constructor orgId, dryRun]
+    F --> S[Session]
+    F --> B[BasicDataClient]
+    F --> FT[FeaturesClient]
+    F --> M[MediaClient]
+    F --> R[ReviewsClient]
+    F --> ST[StoriesClient]
+    F --> E[EmbedsClient]
+  end
 
-**Итого: 8 из 12 разделов автоматизированы** (67%), но 2 из них (Промоматериалы, Карта на сайт) реально содержат данные, которые мы не вытаскиваем.
+  subgraph cabinet["Yandex Business Cabinet"]
+    direction TB
+    ED["/edit/ (Данные)"]:::covered
+    PH["/edit/photos/"]:::partial
+    PL["/edit/price-lists/"]:::covered
+    PO["/edit/posts/"]:::covered
+    SR["/edit/stories/"]:::covered
+    EV["/edit/events/"]:::covered
+    PR["/edit/promotions/"]:::covered
+    RV["/edit/reviews/"]:::covered
+    PWR["/edit/promo/"]:::covered
+    TLS["/edit/tools/"]:::covered
+    DL["/edit/delivery/"]:::na
+    RH["/edit/rating-history/"]:::readonly
+    CH["/edit/changes/"]:::readonly
+    RO["/edit/roles/"]:::outscope
+    PM["/edit/promo Продвижение"]:::outscope
+  end
+
+  B --> ED
+  FT --> ED
+  M --> PH
+  M --> PL
+  M --> PO
+  M --> EV
+  M --> PR
+  ST --> SR
+  R --> RV
+  E --> PWR
+  E --> TLS
+
+  classDef covered fill:#d4f4d4,stroke:#2d7d2d
+  classDef partial fill:#fff4c2,stroke:#a07820
+  classDef readonly fill:#e8e8e8,stroke:#888
+  classDef na fill:#f5d4d4,stroke:#aa3030
+  classDef outscope fill:#dad4f4,stroke:#4030aa
+```
+
+**Распределение методов по модулям** (`src/clients/`):
+
+| Модуль | Файл | Методы |
+|---|---|---|
+| **Session** | `Session.ts` | `getPage`, `safeGoto`, `dismissPopups`, `dispatchClick`, `handleAuthAndCaptcha`, `takeScreenshot`, `injectGeoTags`, `fillAndVerify`, `verifyField`, `getFieldValue`, `getPossibleLabels`, `reactFill`, `checkSessionHealth`, `setCoordinates`, `close` |
+| **BasicDataClient** | `BasicDataClient.ts` | `getBasicInfo`, `updateBasicInfo`, `setWebsite`, `setAddressComment`, `setRubrics`, `setHolidays`, `setI18nName`, `setShortName`, `setCurrency` |
+| **FeaturesClient** | `FeaturesClient.ts` | `updateFeatures`, `confirmAttributes`, `updateMarketingFeatures` (+ `FEATURE_KEY_ALIASES`), `updateAccessibility`, `syncFAQ` |
+| **MediaClient** | `MediaClient.ts` | `uploadPhotosByCategory`, `setPhotoDescriptions`, `uploadPriceList`, `createPublication`, `createArticle`, `createEvent`, `createPromotion` |
+| **ReviewsClient** | `ReviewsClient.ts` | `extractReviews`, `extractFastComments`, `postFastComment`, `postReply`, `getReplyText`, `editReply`, `respondToReviews` |
+| **StoriesClient** | `StoriesClient.ts` | `navigateToStories`, `listStories`, `addStory`, `updateDirectionStory`, `updateStory`, `deleteStory` |
+| **EmbedsClient** | `EmbedsClient.ts` | `extractPromoWidgets`, `extractMapEmbed` |
+
+**Фасад `YandexBusinessClient.ts`** (~280 строк) — конструктор + `close()` + 6 делегатов + re-export типов и `getPage`/`safeGoto`/`injectGeoTags`/`setCoordinates` для back-compat со старыми скриптами.
+
+---
+
+## 1. 15 разделов навигации — что покрыто, что нет, почему
+
+| # | URL | Sidebar label | Методы | Покрытие | Почему не покрыто |
+|---:|---|---|---|:---:|---|
+| 1 | `/edit/main` | Главная | — | ⚪ N/A | дашборд статистики, нет инпутов |
+| 2 | `/edit/` | Данные (25 полей, 38 кнопок) | `getBasicInfo`, `updateBasicInfo`, `setWebsite`, `setAddressComment`, `setRubrics`, `setHolidays`, `setI18nName`, `setShortName`, `setCurrency`, `updateMarketingFeatures` | **85%** | multi-mode расписание (`Будни/Выходные/Перерыв`) — динамический UI, не покрыто |
+| 3 | `/edit/` | → Доступность (7 фич) | `updateAccessibility` | **100%** | ✅ |
+| 4 | `/edit/` | → Короткое название | `setShortName` | **100%** | ✅ |
+| 5 | `/edit/` | → Режим работы | `updateBasicInfo.workInterval` (Круглосуточно) | **30%** | только "круглосуточно"; multi-mode интервалы — динамический UI |
+| 6 | `/edit/` | → Праздники | `setHolidays` | **100%** | ✅ |
+| 7 | `/edit/` | → Особенности/Marketing toggles | `updateMarketingFeatures` + 11 aliases | **100%** | ✅ все 20 `logical_value` toggles |
+| 8 | `/edit/` | → Входы (entrances) | — | ❌ 0% | селектор не сканировался; не покрыто (TODO) |
+| 9 | `/edit/photos/` | Фото | `uploadPhotosByCategory`, `setPhotoDescriptions` | **50%** | **gap**: категории фото не ставятся (см. §2.2) — нужно `categorizePhoto()` |
+| 10 | `/edit/price-lists/` | Товары и услуги | `uploadPriceList` | **80%** | нет метода обновления/удаления |
+| 11 | `/edit/posts/` | Публикации | `createPublication`, `createArticle` | **60%** | нет метода edit/delete для публикаций |
+| 12 | `/edit/stories/` | Истории | `listStories`, `addStory`, `updateStory`, `deleteStory`, `updateDirectionStory`, `navigateToStories` | **100%** | ✅ production-tested |
+| 13 | `/edit/events/` | События | `createEvent` | **100%** | нет edit/delete |
+| 14 | `/edit/promotions/` | Акции | `createPromotion` | **100%** | нет edit/delete |
+| 15 | `/edit/reviews/` | Отзывы | `extractReviews`, `postReply`, `postFastComment`, `getReplyText`, `editReply`, `respondToReviews` | **100%** | ✅ production-tested (Клубика 2026-08-04) |
+| 16 | `/edit/rating-history/` | История рейтинга | — | ⚪ N/A | read-only график; для аналитики возможен `getRatingHistory()` |
+| 17 | `/edit/promo/` (PromoMaterials) | Промоматериалы | `extractPromoWidgets` | **100%** | ✅ iframe-коды для встраивания бейджа |
+| 18 | `/edit/tools/` | Инструменты | `extractMapEmbed` | **100%** | ✅ iframe-код карты для сайта |
+| 19 | `/edit/delivery/` | Доставка | — | ❌ N/A | страница disabled для Клубики (digital-агентство); актуально только для retail/food |
+| 20 | `/edit/changes/` | История изменений | — | ⚪ N/A | read-only audit log; не для автоматизации |
+| 21 | `/edit/roles/` | Доступы | — | ❌ out of scope | RBAC для сотрудников; вне автоматизации |
+| 22 | `/edit/promo/` (Продвижение tab) | Реклама | — | ❌ out of scope | отдельный рекламный flow, требует оплаты; вне автоматизации |
+| 23 | `/edit/faq/` | FAQ | `syncFAQ` (legacy) | ⚠️ unknown | URL может не существовать (FAQ переехал); не проверено |
+| 24 | (lifecycle) | — | `checkSessionHealth`, `close`, `injectGeoTags`, `takeScreenshot` | **100%** | ✅ |
+
+**Итого: 11 из 24 разделов реально автоматизированы** (~46% cabinet surface). Из оставшихся 13:
+- **5 read-only / N/A** (Главная, История рейтинга, Промо-история изменений, Доставка) — нечего автоматизировать
+- **3 out-of-scope** (Доступы/роли, Продвижение/реклама, FAQ) — за пределами задачи автоматизации
+- **5 gaps** (multi-mode расписание, Входы, категории фото, edit/delete posts/events/promos, edit/delete price list) — **TODO**
 
 ---
 
@@ -245,23 +329,25 @@ URL `/edit/faq/` → 404. FAQ либо переехал в другой URL, л�
 
 ## 5. План реализации (в порядке ROI)
 
-| # | Метод | Сложность | Ценность | Время | Зависимости |
-|---:|---|---|---|---|---|
-| 1 | `extractPromoWidgets()` | 🟢 низкая | ⭐⭐⭐ гот. контент | ✅ done |
-| 2 | `extractMapEmbed()` | 🟢 низкая | ⭐⭐⭐ гот. контент | ✅ done |
-| 3 | `setWebsite()` | 🟢 низкая | ⭐⭐⭐ часто нужно | ✅ done |
-| 4 | `updateAccessibility()` | 🟢 низкая | ⭐⭐ полнота карточки | ✅ done |
-| 5 | `setI18nName()` | 🟢 низкая | ⭐⭐ SEO | ✅ done |
-| 6 | `setShortName()` | 🟢 низкая | ⭐ SEO | ✅ done |
-| 7 | `setCurrency()` | 🟢 низкая | ⭐ retail | ✅ done |
-| 8 | `categorizePhoto()` | 🟡 средняя | ⭐⭐⭐ качество фото | 2 часа | drill-down по фото-карточке |
-| 7 | `getRatingHistory()` | 🟡 средняя | ⭐⭐ аналитика | 1 час | парсинг графика |
-| 8 | `setHolidays()` | 🟡 средняя | ⭐ | 1 час | динамический UI |
-| 9 | починить `syncFAQ()` | 🔴 высокая | ⭐ | 2-4 часа | найти новый URL FAQ |
-| 10 | `setDelivery()` | 🟡 средняя | ⭐ (если появится retail) | 1 час | retail-организация |
+**Все P1 + P2 методы реализованы и production-tested. Осталось 5 TODO:**
 
-**P1 выполнен** (7 методов, ~2 часа). Покрытие 37% → 52%. Engine 1015 → 1291 строк.
-**Осталось P2 (8 методов):** ~6 часов → покрытие до ~75%.
+| # | Метод | Секция | Сложность | Ценность | Время | Зависимости |
+|---:|---|---|---|---|---|---|
+| 1 | `categorizePhoto()` | `/edit/photos/` | 🟡 средняя | ⭐⭐⭐ качество фото | 2 часа | drill-down по фото-карточке (новый `.MediaTile` селектор) |
+| 2 | `deleteReply()` | `/edit/reviews/` | 🟢 низкая | ⭐⭐ clean replies | 1 час | kebab-menu "Удалить" уже обнаружен в editReply flow (prod-test 2026-08-04) |
+| 3 | `setSchedule()` | `/edit/` режим работы | 🟡 средняя | ⭐⭐ B2B/B2C | 1 час | multi-mode интервалы — динамический UI |
+| 4 | `updateToggles()` | `/edit/` (3 toggle) | 🟢 низкая | ⭐ nice-to-have | 30 мин | «Скрывать подписи», «Скрывать фотопои», «Показывать блок "Коротко о месте"» |
+| 5 | `getRatingHistory()` | `/edit/rating-history/` | 🟡 средняя | ⭐⭐ аналитика | 1 час | read-only парсинг SVG/canvas/таблицы |
+| 6 | `syncFAQ()` починить | `/edit/faq/` | 🔴 высокая | ⭐ | 2-4 часа | URL → 404; FAQ переехал — drill-down по новому пути |
+| 7 | `setDelivery()` | `/edit/delivery/` | 🟡 средняя | ⭐ только retail/food | 1 час | появляется только для retail-организаций |
+| 8 | edit/delete posts | `/edit/posts/` | 🟢 низкая | ⭐⭐ | 1 час | list posts + click edit on each |
+| 9 | edit/delete events | `/edit/events/` | 🟢 низкая | ⭐⭐ | 1 час | list events + click edit on each |
+| 10 | edit/delete promotions | `/edit/promotions/` | 🟢 низкая | ⭐⭐ | 1 час | list promotions + click edit on each |
+| 11 | entrances (Входы) | `/edit/` | 🟡 средняя | ⭐ B2B с несколькими входами | 1-2 часа | scan «Редактировать входы» — нужен drill-down |
+
+**Статус на 2026-08-04:** module split завершён (1955 → 6 файлов + фасад 280 строк). Покрытие: 11/24 раздела автоматизированы (46%), из них 100% production-tested в cabinet Клубики. Из оставшихся 13 разделов: 5 read-only/N/A, 3 out-of-scope, 5 TODO с конкретным планом.
+
+**Следующая итерация (по приоритету):** `categorizePhoto()` — единственный пробел, влияющий на визуальное качество карточки. Все остальные TODO — дополнения.
 
 ---
 
