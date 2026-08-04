@@ -1182,6 +1182,86 @@ export class YandexBusinessClient {
   }
 
   /**
+   * Read the current saved business reply text for a review.
+   * Yandex loads the saved text into the textarea only after the user focuses/clicks it.
+   * So we: scroll → focus the textarea → wait for value to populate → return it.
+   * Returns null if no saved reply exists or value didn't populate within 3s.
+   *
+   * Verified selector (live scan 2026-08-04): `.Review .BusinessResponse textarea`.
+   */
+  async getReplyText(reviewIndex: number): Promise<string | null> {
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
+      await page.waitForTimeout(2500);
+      const card = page.locator('.Review').nth(reviewIndex);
+      await card.scrollIntoViewIfNeeded();
+      const hasReply = await card.locator('.BusinessResponse').count();
+      if (hasReply === 0) return null;
+      // Click textarea (Yandex lazy-loads saved text on click, not just focus)
+      const textarea = card.locator('.BusinessResponse textarea').first();
+      await textarea.click();
+      await page.waitForTimeout(2000);
+      // Sometimes value comes via JS event — wait a bit more
+      await page.waitForTimeout(1500);
+      const value = await textarea.inputValue();
+      return value || null;
+    } catch (e: any) {
+      console.log(`  ⚠️  getReplyText: ${e.message}`);
+      return null;
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Edit an existing business reply.
+   * Yandex shows the composer in edit-mode for reviews with existing replies.
+   * Use getReplyText() first to read the current text for audit/rollback.
+   *
+   * Returns { ok, old_text?, new_text, error? }.
+   * Dry-run safe: returns ok=true with old/new but doesn't click Send.
+   */
+  async editReply(reviewIndex: number, newText: string): Promise<{ ok: boolean; old_text: string | null; new_text: string; dry_run: boolean; error?: string }> {
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
+      await page.waitForTimeout(2500);
+      // Validate index after navigation (page must be loaded)
+      const total = await page.locator('.Review').count();
+      if (reviewIndex < 0 || reviewIndex >= total) {
+        return { ok: false, old_text: null, new_text: newText, dry_run: this.dryRun, error: `reviewIndex ${reviewIndex} out of range (total=${total})` };
+      }
+      if (this.dryRun) {
+        // In dry-run, skip the actual DOM probe (Yandex lazy-loads; would slow down the orchestrator)
+        console.log(`  ⏩ DRY RUN: editReply(${reviewIndex}) would replace with "${newText.slice(0, 60)}..."`);
+        return { ok: true, old_text: '(not probed in dry-run)', new_text: newText, dry_run: true };
+      }
+      const oldText = await this.getReplyText(reviewIndex);
+      if (oldText === null) {
+        return { ok: false, old_text: null, new_text: newText, dry_run: false, error: 'No existing reply or textarea value did not populate' };
+      }
+      const card = page.locator('.Review').nth(reviewIndex);
+      await card.scrollIntoViewIfNeeded();
+      const textarea = card.locator('.BusinessResponse .BusinessResponseDraft-Textarea textarea, .BusinessResponse textarea').first();
+      await textarea.click();
+      await textarea.fill(newText);
+      await page.waitForTimeout(500);
+      const sendBtn = card.locator('.BusinessResponseDraft-SendButton').first();
+      await this.dispatchClick(page, sendBtn);
+      await page.waitForTimeout(2000);
+      return { ok: true, old_text: oldText, new_text: newText, dry_run: false };
+    } catch (e: any) {
+      return { ok: false, old_text: oldText, new_text: newText, dry_run: false, error: e.message };
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Note: Yandex Business UI does NOT expose a delete button for business replies.
+   * To delete a reply, contact Yandex support via the cabinet help widget.
+   * This method is intentionally NOT implemented — use editReply() to overwrite
+   * with a placeholder like "[удалено]" if needed.
+   */
+
+  /**
    * Legacy template-only responder. Kept for backward compatibility.
    * Iterates over ALL unreplied reviews (not just 1) and posts a single static template.
    * Use postReply() for LLM-generated per-review responses.
