@@ -1,7 +1,7 @@
 # Auto-Response to Reviews — Business Pipeline
 
-**Status:** Production-ready (LLM validated against real cabinet)
-**Last updated:** 2026-08-03
+**Status:** Production-ready (LLM + FastComment validated against real cabinet)
+**Last updated:** 2026-08-03c (added FastComment mode)
 **Org (test):** `139964443366` Клубика, НН
 **Models:** `MiniMax-M2.7-highspeed` (bulk) → `MiniMax-M3` (complex negative)
 
@@ -184,6 +184,48 @@ npx tsx scripts/_test_llm_pipeline.ts
 ```
 
 Показывает heuristic + LLM генерацию для каждого отзыва (включая уже отвеченные — для демо).
+
+### 6.6. Free-tier режим: `--use-fast-comments` (NEW 2026-08-03c)
+
+**Проблема:** LLM-генерация стоит денег (~$0.0004/отзыв). На бесплатном тарифе Яндекса (5 ответов/неделю) хочется сэкономить.
+
+**Решение:** Яндекс рендерит **3 готовых варианта ответа** в `.FastComments-Comment` (внутри `.BusinessResponseDraft`). Это **предустановленные формулировки** от Яндекса, подобранные под тип отзыва. Клик на любой → Яндекс сам заполняет textarea и активирует кнопку отправки.
+
+**Ключевая деталь:** Яндекс **динамически варьирует** набор FastComments при каждом рендере страницы (3 запуска → 3 разных набора на тех же индексах). Поэтому **ищем по индексу (0/1/2)**, не по точному тексту.
+
+**Стратегия выбора:**
+
+| Тип / sentiment | Index | Логика |
+|---|---|---|
+| `negative`, `constructive_criticism`, `question` | **0** (первый) | Самый мягкий/безопасный |
+| `praise`, `positive` | **N-1** (последний) | Самый энтузиазмный |
+| `neutral` | **1** (средний) | Сбалансированный |
+
+**Команды:**
+
+```bash
+# Dry-run с FastComment (без затрат на LLM)
+npx tsx scripts/auto-respond-reviews.ts --dry-run --use-fast-comments
+
+# Реальная отправка (расходует бесплатную квоту 5/неделю)
+npx tsx scripts/auto-respond-reviews.ts --send-approved --use-fast-comments
+```
+
+**Реальные FastComments для Клубики (run #3):**
+```
+[0] "Благодарим за ваш отзыв"
+[1] "Спасибо, мы старались"
+[2] "Спасибо за приятный отклик"
+```
+
+**Методы в `YandexBusinessClient`:**
+- `extractFastComments(reviewIndex)` — read-only, возвращает массив 0-3 строк
+- `postFastComment(reviewIndex, commentIndex)` — write, клик + send
+
+**Когда использовать `--use-fast-comments` vs `--use-llm`:**
+- `use-fast-comments`: бесплатная квота, быстро, официальные формулировки Яндекса. Подходит для neutral/positive отзывов.
+- `use-llm`: кастомный brand voice, специфическая интонация клиента. Подходит для premium-клиентов с настроенным `brand_voice.json`.
+- Можно комбинировать: first-pass `--use-fast-comments` для 5 бесплатных, fallback на `--use-llm` для остальных.
 
 ---
 

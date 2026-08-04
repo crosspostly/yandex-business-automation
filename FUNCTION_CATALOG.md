@@ -124,9 +124,11 @@
 
 | Функция | Строки | Что делает |
 |---|---|---|
-| `respondToReviews(template)` (deprecated) | 1000–1112 | Legacy. Идёт на `…/p/edit/reviews/`, ищет `.Review`, итерирует **все** (исправлен баг `Math.min(count, 1)`), для каждого без `.BusinessResponse` fill в `.BusinessResponseDraft-Textarea`. Dry-run по умолчанию. **Используется только как fallback**; рекомендуется `extractReviews` + LLM-пайплайн (см. P2 методы ниже). |
+| `respondToReviews(template)` (deprecated) | 1000–1112 | Legacy. Идёт на `…/p/edit/reviews/`, ищет `.Review`, итерирует **все** (исправлен баг `Math.min(count, 1)`), для каждого без `.BusinessResponse` fill в `.BusinessResponseDraft-Textarea`. Dry-run по умолчанию. **Используется только как fallback**; рекомендуется `extractReviews` + LLM-pipeline (см. P2 методы ниже). |
 | `extractReviews()` | 1015-1075 | Read-only. На `…/p/edit/reviews/`, scroll 5x для lazy-load, собирает `.Review` × {id, text, author, date, rating (heuristic), has_existing_reply}. Возвращает `{ reviews: RawReview[], total_count: number\|null }`. **Реальные селекторы** (verified 2026-08-03 live-сканом): `.Review`, `.Review-Text`, `.Review-UserName`, `.Review-Date`, `.BusinessResponse`, `.ReviewsPage-HeadingReviewsCount`. |
 | `postReply(reviewIndex, text)` | 1077-1107 | Write. Скроллит к `.Review.nth(i)`, заполняет `.BusinessResponseDraft-Textarea`, кликает `.BusinessResponseDraft-SendButton`. Dry-run = return ok без клика. **Заменяет ручной ввод через LLM-pipeline.** |
+| `extractFastComments(reviewIndex)` | 1077-1086 (NEW 2026-08-03c) | Read-only. Возвращает `{ comments: string[] }` — 0-3 предустановленных вариантов от Яндекса. Селектор `.FastComments-Comment` внутри `.BusinessResponseDraft`. **Яндекс динамически варьирует** набор при каждом рендере — ищем **по индексу**, не по тексту. |
+| `postFastComment(reviewIndex, commentIndex)` | 1088-1117 (NEW 2026-08-03c) | Write. Кликает `.FastComments-Comment.nth(i)` — Яндекс сам заполняет textarea и активирует `.BusinessResponseDraft-SendButton`. Затем кликает send. Dry-run = no-op. **Free-tier mode** (5 ответов/неделю бесплатно, без LLM-токенов). |
 | `RawReview` interface | 25-32 | { id, text, rating?, author?, date?, has_existing_reply } |
 | `ReplyResult` interface | 34-39 | { ok, review_id, dry_run, text?, error? } |
 

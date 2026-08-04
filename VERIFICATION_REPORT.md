@@ -277,7 +277,7 @@ npx tsx scripts/_verify_p1_write.ts
 | `src/ReviewAnalyzer.ts` (~250 строк) | Эвристика + LLM-классификатор (sentiment / type / topics) |
 | `src/ReviewResponseGenerator.ts` (~310 строк) | LLM-генератор + post-processing + validation + retry |
 | `src/YandexBusinessClient.ts` (методы `extractReviews` + `postReply`) | Read/write на `/edit/reviews/` с **реальными** селекторами (verified live-сканом) |
-| `scripts/auto-respond-reviews.ts` (~150 строк) | Orchestrator: extract → analyze → generate → save drafts → decide |
+| `scripts/auto-respond-reviews.ts` (~170 строк) | Orchestrator: extract → analyze → generate → save drafts → decide. Флаги: `--dry-run` / `--send-approved` / `--use-llm` / **`--use-fast-comments`** (NEW 2026-08-03c, free-tier mode без LLM) / `--max N`. |
 | `scripts/_verify_p2_reviews.ts` (37 тестов) | Sandbox (pure logic, no network, no LLM) |
 | `scripts/_verify_p2_reviews_live.ts` (8 тестов) | Live DRY_RUN против org 139964443366 |
 | `scripts/_test_llm_pipeline.ts` | End-to-end демо: реальный отзыв + LLM-генерация |
@@ -329,4 +329,60 @@ npx tsx scripts/_verify_p1_write.ts
 |---|---:|---:|
 | Before P1 | ~34 / ~91 | **~37%** |
 | After P1 | ~47 / ~91 | **~52%** |
-| After P2-1 (auto-respond) | **~53 / ~91** | **~58%** |
+| After P2-1 (auto-respond) | ~53 / ~91 | **~58%** |
+| After P2-1c (FastComment mode) | **~55 / ~91** | **~60%** |
+
+### P2-1c — FastComment mode (added 2026-08-03c)
+
+**Проблема:** LLM-генерация стоит денег. На бесплатном тарифе Яндекса (5 ответов/неделю) хочется сэкономить.
+
+**Решение:** Яндекс рендерит **3 готовых варианта ответа** в `.FastComments-Comment` внутри `.BusinessResponseDraft`. Это предустановленные формулировки, подобранные под тип отзыва.
+
+**Ключевая деталь:** Яндекс **динамически варьирует** набор FastComments при каждом рендере страницы. **3 запуска → 3 разных набора** на тех же индексах. Поэтому **ищем по индексу (0/1/2)**, не по точному тексту.
+
+**Новые компоненты:**
+
+| Файл | Что |
+|---|---|
+| `YandexBusinessClient.extractFastComments(reviewIndex)` | Read. Возвращает 0-3 строк |
+| `YandexBusinessClient.postFastComment(reviewIndex, commentIndex)` | Write. Клик + send. Dry-run safe |
+| `auto-respond-reviews.ts --use-fast-comments` | Orchestrator с выбором по index (negative→0, praise→N-1, neutral→1) |
+| `scripts/_test_fast_comment_strategy.ts` | Демо-тест стратегии выбора на 5 mock-отзывов |
+
+**Стратегия выбора по heuristic sentiment:**
+
+| Тип | Index | Логика |
+|---|---|---|
+| negative / mixed / question | 0 | Самый мягкий |
+| praise / positive | N-1 | Самый энтузиазмный |
+| neutral | 1 | Сбалансированный |
+
+**Реальные FastComments для Клубики (run #3):**
+```
+[0] "Благодарим за ваш отзыв"
+[1] "Спасибо, мы старались"
+[2] "Спасибо за приятный отклик"
+```
+
+**Live DRY_RUN результат (Клубика, реальный review):**
+- `extractFastComments(0)` → 3 строки ✓
+- `postFastComment(0, 0)` dryRun → ok=true, comment_index=0 ✓
+- `postFastComment(0, 99)` dryRun → ok=true, comment_index=99 (no-op в dry-run) ✓
+
+**Updated test counts:**
+
+| Test | Before P2-1c | After P2-1c |
+|---|---|---|
+| Sandbox | 37/37 | **37/37** (без изменений) |
+| Live DRY_RUN | 8/8 | **17/17** (+9: extractFastComments, postFastComment, out-of-range) |
+| End-to-end LLM | 1/1 | **1/1** (без изменений) |
+| Regression | 18/18 | **18/18** (без изменений) |
+| **Total** | 64 | **73** |
+
+**Cost comparison:**
+
+| Mode | Cost per review | Free tier? |
+|---|---|---|
+| `--use-llm` (default) | ~$0.0004 | No (LLM tokens) |
+| `--use-fast-comments` | **$0** | **Yes (5/неделю)** |
+| `use-fast-comments` + LLM fallback | $0.0004 only for non-praise | Hybrid |
