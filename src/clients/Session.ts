@@ -23,6 +23,46 @@ export function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+/**
+ * Sidebar section identifiers — Yandex's stable `data-name` attributes on
+ * sidebar nav links. Use these instead of hardcoded `/p/edit/<slug>/` URLs:
+ *  - URLs can change; data-name is designed to be stable across releases
+ *  - sidebar navigation exercises the real UI flow (closer to user behaviour)
+ *  - works for ANY organization — only the URL host contains orgId
+ */
+export type SidebarSection =
+  | 'main'         // sidebar-main           → Главная (/p/edit/main)
+  | 'info'         // sidebar-info           → Данные   (/p/edit/)
+  | 'photos'       // sidebar-photos         → Фото и видео
+  | 'pricelist'    // sidebar-pricelist      → Товары и услуги
+  | 'posts'        // sidebar-posts          → Публикации
+  | 'stories'      // sidebar-stories        → Истории
+  | 'events'       // sidebar-events         → События
+  | 'promotions'   // sidebar-promotions     → Акции
+  | 'delivery'     // sidebar-delivery       → Доставка  (other host: /business/delivery/...)
+  | 'reviews'      // sidebar-reviews        → Отзывы
+  | 'rating'       // sidebar-ratinghistory  → Рейтинг компании
+  | 'promo'        // sidebar-promo          → Промоматериалы
+  | 'tools'        // sidebar-map-to-site    → Карта на сайт
+  | 'changes';     // sidebar-changes        → Изменения
+
+const SIDEBAR_DATA_NAME: Record<SidebarSection, string> = {
+  main:        'sidebar-main',
+  info:        'sidebar-info',
+  photos:      'sidebar-photos',
+  pricelist:   'sidebar-pricelist',
+  posts:       'sidebar-posts',
+  stories:     'sidebar-stories',
+  events:      'sidebar-events',
+  promotions:  'sidebar-promotions',
+  delivery:    'sidebar-delivery',
+  reviews:     'sidebar-reviews',
+  rating:      'sidebar-ratinghistory',
+  promo:       'sidebar-promo',
+  tools:       'sidebar-map-to-site',
+  changes:     'sidebar-changes',
+};
+
 export interface SessionOptions {
   orgId: string;
   dryRun?: boolean;
@@ -132,6 +172,101 @@ export class Session {
     } catch (e: any) {
       console.log(`  ⚠ Navigation warning: ${e.message}`);
     }
+  }
+
+  /**
+   * Navigate to a cabinet section via the persistent sidebar's `data-name` attribute.
+   *
+   * **Why this instead of `safeGoto`?** Yandex's sidebar nav items use stable
+   * `data-name="sidebar-X"` attributes. URLs like `/p/edit/photos/` can change;
+   * data-names are designed to be stable across releases.
+   *
+   * Works for **any organization** — only the URL host contains the orgId.
+   * Sidebar is rendered on every `/p/edit/*` page, so we first land on the
+   * info page (any edit page works), wait for sidebar to mount, then click.
+   *
+   * For pages requiring URL params (e.g. `?tag=interior`), use `safeGoto` —
+   * sidebar clicks always load default state.
+   *
+   * @param page    Playwright Page with sidebar mounted
+   * @param section SidebarSection enum (e.g. 'photos', 'reviews')
+   */
+  async navigateViaSidebar(page: Page, section: SidebarSection): Promise<void> {
+    const dataName = SIDEBAR_DATA_NAME[section];
+    if (!dataName) throw new Error(`Unknown sidebar section: ${section}`);
+
+    // Always land on info page first — it forces the "О компании" parent
+    // sidebar item into `_open` state, which mounts all sub-options. Without
+    // this, navigating into a sub-section (reviews/photos/etc.) collapses
+    // the parent and the next sub-section click fails with "not found".
+    const infoUrl = `https://yandex.ru/sprav/${this.orgId}/p/edit/`;
+    const currentUrl = page.url();
+    if (!currentUrl.endsWith('/p/edit/') && !currentUrl.endsWith('/p/edit')) {
+      await this.safeGoto(page, infoUrl);
+    }
+
+    // Some sections (delivery) live on a different host
+    const onDelivery = section === 'delivery';
+
+    const selector = `[data-name="${dataName}"]`;
+    let link = page.locator(selector).first();
+    let count = await link.count();
+
+    // If target is a sub-option under "О компании" but not yet mounted,
+    // try clicking the parent to expand it. Sub-options like reviews/photos
+    // only render when the parent is in `_open` state.
+    if (count === 0 && section !== 'main') {
+      const parent = page.locator('[data-name="sidebar-about"]').first();
+      if (await parent.count() > 0) {
+        const parentClass = await parent.getAttribute('class') || '';
+        if (!parentClass.includes('_open')) {
+          console.log(`  � Expanding sidebar-about parent...`);
+          await parent.click();
+          await page.waitForTimeout(1500);
+          count = await link.count();
+        }
+      }
+    }
+
+    if (count === 0) {
+      throw new Error(
+        `Sidebar item "${dataName}" not found in DOM. ` +
+        `Either the section is not available for orgId=${this.orgId}, ` +
+        `or the sidebar hasn't mounted yet.`,
+      );
+    }
+
+    console.log(`  → Sidebar: clicking ${section} (${dataName})`);
+    await link.click();
+    await page.waitForLoadState('domcontentloaded', { timeout: 60000 });
+    await HumanBehavior.sleep(2000, 4000);
+    await this.dismissPopups(page);
+
+    if (onDelivery) {
+      console.log(`  ℹ Delivery page is on a different host (${page.url().split('/').slice(0, 4).join('/')})`);
+    }
+  }
+
+  /**
+   * List all sidebar sections currently available for this organization.
+   * Useful for diagnostics — shows which sections the org has access to.
+   */
+  async listSidebarSections(page: Page): Promise<{ section: string; dataName: string; href: string | null }[]> {
+    // Ensure sidebar mounted
+    if (!page.url().includes('/p/edit') && !page.url().includes('/business')) {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/`);
+    }
+    return await page.evaluate(() => {
+      const out: { section: string; dataName: string; href: string | null }[] = [];
+      document.querySelectorAll('[data-name^="sidebar-"]').forEach(el => {
+        const dataName = el.getAttribute('data-name') || '';
+        const anchor = el.closest('a') || (el.tagName === 'A' ? el : null);
+        const href = anchor ? (anchor as HTMLAnchorElement).getAttribute('href') : null;
+        const text = el.querySelector('.sc-sidebar-ya-business-sidebar-item__nav-item-name, .sc-sidebar-ya-business-sidebar-item__option-text')?.textContent?.trim() || '';
+        out.push({ section: text, dataName, href });
+      });
+      return out;
+    });
   }
 
   /**

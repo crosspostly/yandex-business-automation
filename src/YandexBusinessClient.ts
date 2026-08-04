@@ -108,6 +108,31 @@ export class YandexBusinessClient {
     return this.session.safeGoto(page, url);
   }
 
+  async dismissPopups(page: any) {
+    return this.session.dismissPopups(page);
+  }
+
+  /**
+   * Navigate to a cabinet section via the persistent sidebar's `data-name` attribute.
+   * Use this instead of `safeGoto(.../p/edit/<slug>/)`. Works for any organization.
+   *
+   * @example
+   *   await c.navigateViaSidebar(page, 'reviews');     // → /p/edit/reviews/
+   *   await c.navigateViaSidebar(page, 'photos');      // → /p/edit/photos/
+   *   await c.navigateViaSidebar(page, 'promotions');  // → /p/edit/promotions/
+   */
+  async navigateViaSidebar(page: any, section: import('./clients/Session.js').SidebarSection) {
+    return this.session.navigateViaSidebar(page, section);
+  }
+
+  /**
+   * List all sidebar sections currently mounted for this organization.
+   * Useful for diagnostics and coverage audits.
+   */
+  async listSidebarSections(page: any) {
+    return this.session.listSidebarSections(page);
+  }
+
   // ───────────────────── BasicDataClient ─────────────────────
 
   async getBasicInfo() {

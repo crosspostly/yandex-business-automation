@@ -1,7 +1,18 @@
+/**
+ * _scan-sidebar.ts — Dump every sidebar item for the current organization.
+ *
+ * Modern usage: uses navigateViaSidebar() so it works with any orgId —
+ * the sidebar is read once, all sections are traversed via stable
+ * `data-name` attributes (URL-agnostic).
+ */
 import * as dotenv from 'dotenv';
-import { YandexBusinessClient } from '../src/YandexBusinessClient.js';
+import { YandexBusinessClient } from '../../src/YandexBusinessClient';
 
 dotenv.config();
+
+const SECTIONS = ['info', 'photos', 'pricelist', 'posts', 'stories',
+                  'events', 'promotions', 'reviews', 'rating',
+                  'promo', 'tools', 'changes'] as const;
 
 async function main() {
   const orgId = process.env.YANDEX_ORG_ID!;
@@ -10,30 +21,29 @@ async function main() {
   try {
     const page = await c.getPage();
     try {
-      await c.safeGoto(page, `https://yandex.ru/sprav/${orgId}/p/edit/`);
+      // Land on info page first
+      await c.navigateViaSidebar(page, 'info');
       await c.dismissPopups(page);
-      await page.waitForTimeout(8000);
-      // Long scroll to load all
-      for (let i = 0; i < 6; i++) {
-        await page.mouse.wheel(0, 1500);
-        await page.waitForTimeout(500);
-      }
       await page.waitForTimeout(3000);
 
-      const links = await page.evaluate((): any[] => {
-        const out: any[] = [];
-        const anchors = Array.from(document.querySelectorAll('a[href*="yandex.ru/sprav/"]'));
-        anchors.forEach(a => {
-          const ahref = (a as HTMLAnchorElement).href;
-          const text = a.textContent?.trim().substring(0, 60);
-          if (text) {
-            out.push({ url: ahref.replace(/https:\/\/yandex\.ru\/sprav\/[^\/]+\//, '').substring(0, 60), text });
-          }
-        });
-        return out;
-      });
-      console.log('All sidebar links:');
-      console.log(JSON.stringify(links, null, 2));
+      // Dump the full sidebar structure (works for any orgId)
+      const sections = await c.listSidebarSections(page);
+      console.log(`\n📋 Sidebar items for orgId=${orgId}:`);
+      console.log(`   Total: ${sections.length}\n`);
+      for (const s of sections) {
+        console.log(`   [${s.dataName.padEnd(28)}] "${s.section.padEnd(20)}" → ${s.href || '(pseudo, click to expand)'}`);
+      }
+
+      // Visit each sub-section and report the actual landed URL
+      console.log(`\n🚶 Navigating through ${SECTIONS.length} sub-sections...\n`);
+      for (const section of SECTIONS) {
+        try {
+          await c.navigateViaSidebar(page, section);
+          console.log(`   ✅ ${section.padEnd(12)} → ${page.url().replace('https://yandex.ru/sprav/' + orgId, '')}`);
+        } catch (e: any) {
+          console.log(`   ❌ ${section.padEnd(12)} → ${e.message}`);
+        }
+      }
     } finally { await page.close(); }
   } finally { await client.close(); }
 }
