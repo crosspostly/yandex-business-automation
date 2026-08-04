@@ -1,5 +1,5 @@
 # Реестр функций (Function Catalog)
-**Yandex Business Automation** · Версия: 2026-08-03
+**Yandex Business Automation** · Версия: 2026-08-03e (P2-Phase-2 доставлен)
 
 Этот документ перечисляет **все функции проекта**, что каждая делает и за что отвечает. Структура:
 1. Движок: `YandexBusinessClient`
@@ -150,6 +150,42 @@
 | `data/brand_voice.json` | data/ | Конфиг бренда: voice_summary, voice_attributes, forbidden_phrases, preferred_phrases, signature, response_strategy (по типу), llm_settings (model, temperature, max_tokens, max_retries, validation), human_in_the_loop (auto_send / approval_required). |
 | `data/review_examples.json` | data/ | Few-shot примеры: по 2-3 на тип (praise, negative, mixed, question, neutral). Используются в user-prompt. |
 | `data/review_drafts/` | data/ | Каждый unreplied review → `data/review_drafts/{id}.json` с full context для human review. |
+
+### P2 методы — Basic Info coverage (добавлены 2026-08-03e, +445 строк в src/, 4 метода)
+
+Явные entry-points для полей секции «Данные», которые `updateBasicInfo` покрывал только частично или не покрывал. Каждый метод имеет dry-run guard и прошёл live DRY_RUN против org 139964443366.
+
+| Функция | Что делает | Покрытое поле cabinet |
+|---|---|---|
+| `setAddressComment(text)` | Scroll → lazy-load → `.InfoAddress .ya-business-input__control` fill + Сохранить | `Комментарий к адресу: Этаж, номер офиса, и т.п.` |
+| `setRubrics({primary, secondary?})` | `input[name="main-rubric"]` + autocomplete click + optional `input[name="secondary-rubric"]` + Сохранить | `Основная рубрика` + `Дополнительная рубрика` |
+| `setHolidays(holidays[])` | Click `.InfoWorkIntervalsHolidays-Add` → fill new `.WorkIntervalsHoliday` row (date via `input[type="tel"]`, time via `.WorkIntervalsHoliday-InputTime`, break via `.WorkIntervalsHoliday-InputBreak`, Выходной via `.WorkIntervalsHoliday-Checkbox`) + 1× Сохранить | `Праздники и нерабочие дни` — 1+ записей (до 5 полей каждая) |
+| `updateMarketingFeatures(features)` | Для каждого `features[key]` → find `.InfoBlockCarcass-Row` by `.FeatureName` text → detect control type → toggle/click. 3 control types: real checkbox / `.ya-business-select_mode_check` (toggle button) / `.ya-business-tab-line` (Есть/Нет) | 26 фич в `Особенности и реквизиты` (~70% полей секции) |
+
+**Feature alias table для `updateMarketingFeatures`** (snake_case → Russian):
+- `wifi` → `Wi-Fi`
+- `animals` → `посещение с животными`
+- `parking` → `парковка`
+- `delivery` → `доставка`
+- `gift` / `gift-certificate` → `подарочный сертификат`
+- `prepayment` → `предварительная запись`
+- `free-consult` → `бесплатная консультация`
+- `card-payment` → `Оплата картой`
+- `payment-methods` → `способ оплаты`
+- `legal` → `Юридическая информация`
+- `currency` → `Валюта` (read-only)
+
+**Holidays schema:**
+```ts
+holidays: Array<{
+  date: string;             // DD.MM.YYYY
+  closed?: boolean;         // true = «Выходной»
+  openFrom?: string;        // HH:MM (Открыто с)
+  openTo?: string;          // HH:MM (Открыто до)
+  breakFrom?: string;       // HH:MM (Перерыв с)
+  breakTo?: string;         // HH:MM (Перерыв до)
+}>
+```
 
 ### P1 методы (добавлены 2026-08-03, +276 строк)
 

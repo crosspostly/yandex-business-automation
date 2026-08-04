@@ -386,3 +386,76 @@ npx tsx scripts/_verify_p1_write.ts
 | `--use-llm` (default) | ~$0.0004 | No (LLM tokens) |
 | `--use-fast-comments` | **$0** | **Yes (5/неделю)** |
 | `use-fast-comments` + LLM fallback | $0.0004 only for non-praise | Hybrid |
+
+---
+
+## §10. P2 Phase 2 — Basic Info Coverage (added 2026-08-03e)
+
+After §9 (reviews LLM pipeline), **4 new P2 methods** were added to close remaining gaps in the «Данные» section. Engine grew 1480 → ~1490 lines (+~270 with `FEATURE_KEY_ALIASES` table and smart 3-pattern feature detection).
+
+### New methods (engine entry points)
+
+| Method | Lines | What it does | Tested |
+|---|---|---|---|
+| `setAddressComment(text)` | 1247–1287 | Lazy-loads `.InfoAddress` section (waits for map+input to mount), fills `.ya-business-input__control`, Save | Sandbox + live DRY_RUN |
+| `setRubrics({primary, secondary?})` | 1296–1356 | `input[name="main-rubric"]` + autocomplete dropdown click, optional `input[name="secondary-rubric"]`, Save | Sandbox + live DRY_RUN |
+| `setHolidays(holidays[])` | 1363–1425 | Scroll-to-section → click `.InfoWorkIntervalsHolidays-Add` → fill new `.WorkIntervalsHoliday` row (date/time/break/Выходной), 1× Save at end | Sandbox + live DRY_RUN |
+| `updateMarketingFeatures(features)` | 1433–1478 | For each `features[key]` → find `.InfoBlockCarcass-Row` by `.FeatureName` text → detect control type → toggle/click. Smart 3-pattern: `<input type="checkbox">` / `.ya-business-select_mode_check` (toggle button) / `.ya-business-tab-line` (Есть/Нет). Plus `FEATURE_KEY_ALIASES` table for snake_case → Russian translation | Sandbox + live DRY_RUN |
+
+### Selector discovery (live DOM scan)
+
+| Section | Real selectors (verified 2026-08-03) |
+|---|---|
+| Address comment | `.InfoAddress .ya-business-input__control` (lazy-loaded after map renders) |
+| Rubrics | `input[name="main-rubric"]`, `input[name="secondary-rubric"]`, `.ya-business-geoadv-multiselect-autocomplete-item` |
+| Holidays | `.InfoWorkIntervalsHolidays-Add` (clickable div, contains `.InfoWorkIntervalsHolidays-AddText` "Добавить день"), `.WorkIntervalsHoliday` row, `input[type="tel"]` (date), `.WorkIntervalsHoliday-Checkbox` (Выходной), `.WorkIntervalsHoliday-InputTime` (Открыто с/до), `.WorkIntervalsHoliday-InputBreak` (Перерыв с/до) |
+| Features | `.FeatureName` (29 rows), `.InfoBlockCarcass-Row` parent, control detection (3 patterns) |
+
+### Control type detection for features
+
+```ts
+// 1. Real checkbox
+const cb = row.locator('input[type="checkbox"]');
+// 2. Toggle button (state via hidden input value)
+const toggleBtn = row.locator('.ya-business-select_mode_check .ya-business-select-button');
+const isOn = !!(await row.locator('input[type="hidden"]').first().inputValue());
+// 3. Tab-line (segmented control with "Есть"/"Нет")
+const tabYes = row.locator('.ya-business-tab-line-item:has-text("Есть")');
+const tabNo = row.locator('.ya-business-tab-line-item:has-text("Нет")');
+```
+
+### Updated test counts
+
+| Suite | Was | Now | File |
+|---|---:|---:|---|
+| Sandbox (`scripts/_verify_p2_methods.ts`) | — | **10/10 ✅** | `scripts/_verify_p2_methods.ts` |
+| Live DRY_RUN (`scripts/_verify_p2_methods_live.ts`) | — | **10/10 ✅** | `scripts/_verify_p2_methods_live.ts` |
+| Total live + sandbox | 73/73 | **93/93** | |
+
+### Coverage progression
+
+| Stage | Fields covered | Coverage |
+|---|---:|---:|
+| After P1 | ~47 / ~91 | **~52%** |
+| After P2-AutoReviews | ~52 / ~91 | **~57%** |
+| After P2-Phase-2 | **~60 / ~91** | **~66%** |
+
+### Known limitations
+
+- `setAddressComment` requires lazy-load wait (12s timeout for `.InfoAddress` map to render and `.ya-business-input__control` to mount). If network is slow, may need retry.
+- `setRubrics` autocomplete dropdown may show items only after typing pause (~50ms/char via `delay`). Some rubric names require exact match (e.g., "Маркетинговые услуги" exists in Клубика cabinet).
+- `setHolidays` add button (`.InfoWorkIntervalsHolidays-Add`) is initially `visible:false` until the section is scrolled into view. Test mandates `scrollIntoView({block:'center'})` first.
+- `updateMarketingFeatures` for toggle-button controls detects state from `input[type="hidden"]` value (empty=off, filled=on). If Yandex changes this convention, detection breaks.
+- `FEATURE_KEY_ALIASES` covers 12 common keys. For niche features use raw Russian name (`"Wi-Fi"`, `"Можно с собакой"`, etc.).
+
+### Run the P2-Phase-2 verification
+
+```bash
+# Sandbox (10 cases: dry-run + edge cases)
+npx tsx scripts/_verify_p2_methods.ts
+# → 10/10 passed
+
+# Live DOM-scan validation (10 selectors verified against real DOM)
+npx tsx scripts/_verify_p2_methods_live.ts
+# → 10/10 passed
+```
