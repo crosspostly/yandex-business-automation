@@ -1078,6 +1078,67 @@ export class YandexBusinessClient {
   }
 
   /**
+   * Read: extract FastComments (Yandex's pre-built response suggestions) for a review.
+   * FastComments are 3 clickable presets that Yandex shows inside BusinessResponseDraft.
+   * Selector: .FastComments-Comment inside the review's .BusinessResponseDraft.
+   * Returns an array of 0-3 strings. Index 0 = mildest, index 2 = most enthusiastic.
+   * Use --use-fast-comments mode to post without spending LLM tokens (free tier).
+   */
+  async extractFastComments(reviewIndex: number): Promise<{ comments: string[] }> {
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
+      await page.waitForTimeout(2500);
+      const targetReview = page.locator('.Review').nth(reviewIndex);
+      await targetReview.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      const comments = await targetReview.locator('.FastComments-Comment').allTextContents();
+      return { comments: comments.map(c => c.trim()).filter(Boolean) };
+    } finally { await page.close(); }
+  }
+
+  /**
+   * Write: post a reply using Yandex's pre-built FastComment suggestion.
+   * After clicking, Yandex auto-fills the .BusinessResponseDraft-Textarea;
+   * we then click .BusinessResponseDraft-SendButton to send.
+   * commentIndex is 0-based: 0 = first/leftmost, 2 = third/rightmost.
+   * Use this for free-tier quota (5 replies/week) to save LLM tokens.
+   */
+  async postFastComment(reviewIndex: number, commentIndex: number): Promise<ReplyResult & { comment_index?: number }> {
+    const reviewId = `review-${reviewIndex}`;
+    if (this.dryRun) {
+      return { ok: true, review_id: reviewId, dry_run: true, comment_index: commentIndex, text: '(dry-run, no click)' };
+    }
+    const page = await this.getPage();
+    try {
+      await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
+      await page.waitForTimeout(2500);
+      const targetReview = page.locator('.Review').nth(reviewIndex);
+      await targetReview.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(500);
+      const draft = targetReview.locator('.BusinessResponseDraft');
+      if (await draft.count() === 0) {
+        return { ok: false, review_id: reviewId, dry_run: false, error: 'No .BusinessResponseDraft' };
+      }
+      const commentLoc = draft.locator('.FastComments-Comment').nth(commentIndex);
+      const count = await commentLoc.count();
+      if (count === 0) {
+        return { ok: false, review_id: reviewId, dry_run: false, comment_index: commentIndex, error: `No FastComments-Comment at index ${commentIndex}` };
+      }
+      const text = (await commentLoc.textContent())?.trim() || '';
+      await commentLoc.click();
+      await page.waitForTimeout(400);
+      // Yandex auto-fills the textarea and enables the SendButton. Click to send.
+      const sendBtn = draft.locator('.BusinessResponseDraft-SendButton').first();
+      await sendBtn.click();
+      await page.waitForTimeout(1500);
+      return { ok: true, review_id: reviewId, dry_run: false, comment_index: commentIndex, text };
+    } catch (e: any) {
+      return { ok: false, review_id: reviewId, dry_run: false, comment_index: commentIndex, error: e.message };
+    } finally { await page.close(); }
+  }
+
+  /**
    * Write: post a single reply to a specific review by index.
    * Uses real selectors:
    *   .BusinessResponseDraft-Textarea     — composer textarea
