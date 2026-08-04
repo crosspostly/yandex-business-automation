@@ -1169,12 +1169,23 @@ export class YandexBusinessClient {
       if (draftVisible === 0) {
         return { ok: false, review_id: reviewId, dry_run: false, error: 'No .BusinessResponseDraft for this review (may be a closed/spam review)' };
       }
-      const textarea = draft.locator('.BusinessResponseDraft-Textarea').first();
-      await textarea.fill(text);
-      await page.waitForTimeout(300);
+      // Live DOM (2026-08-04): `.BusinessResponseDraft-Textarea` is a SPAN wrapper; the actual <textarea> is nested inside.
+      // Verified by production failure: `fill()` rejected the span as non-editable.
+      const textarea = draft.locator('.BusinessResponseDraft-Textarea textarea').first();
+      await textarea.scrollIntoViewIfNeeded();
+      await textarea.click();
+      // Use pressSequentially (real key events) — `fill()` only fires `input` event,
+      // but Yandex keeps the SendButton disabled until key events fire (`ym-record-keys` analytics).
+      await textarea.pressSequentially(text, { delay: 15 });
+      await page.waitForTimeout(500);
       const sendBtn = draft.locator('.BusinessResponseDraft-SendButton').first();
+      // Guard: button must be enabled before clicking (otherwise no-op)
+      const isDisabled = await sendBtn.evaluate((b: HTMLButtonElement) => b.disabled || b.classList.contains('ya-business-yabs-button_disabled'));
+      if (isDisabled) {
+        return { ok: false, review_id: reviewId, dry_run: false, error: 'SendButton still disabled after typing — Yandex did not register keystrokes' };
+      }
       await sendBtn.click();
-      await page.waitForTimeout(1500);
+      await page.waitForTimeout(2000);
       return { ok: true, review_id: reviewId, dry_run: false, text };
     } catch (e: any) {
       return { ok: false, review_id: reviewId, dry_run: false, error: e.message };
@@ -1198,13 +1209,17 @@ export class YandexBusinessClient {
       await card.scrollIntoViewIfNeeded();
       const hasReply = await card.locator('.BusinessResponse').count();
       if (hasReply === 0) return null;
-      // Click textarea (Yandex lazy-loads saved text on click, not just focus)
+      // After post: composer closes, reply shows in `.BusinessResponseSaved-ResponseTextContent`
+      // Before edit: composer still open, saved text NOT in textarea (Yandex lazy-loads on click).
+      const savedText = await card.locator('.BusinessResponseSaved-ResponseTextContent').first().textContent().catch(() => null);
+      if (savedText && savedText.trim().length > 0) return savedText.trim();
+      // Fallback: textarea path (edit mode composer open)
+      const textareaCount = await card.locator('.BusinessResponse textarea').count();
+      if (textareaCount === 0) return null; // No saved reply yet, composer never opened
       const textarea = card.locator('.BusinessResponse textarea').first();
       await textarea.click();
       await page.waitForTimeout(2000);
-      // Sometimes value comes via JS event — wait a bit more
-      await page.waitForTimeout(1500);
-      const value = await textarea.inputValue();
+      const value = await textarea.inputValue().catch(() => '');
       return value || null;
     } catch (e: any) {
       console.log(`  ⚠️  getReplyText: ${e.message}`);
@@ -1222,6 +1237,7 @@ export class YandexBusinessClient {
    */
   async editReply(reviewIndex: number, newText: string): Promise<{ ok: boolean; old_text: string | null; new_text: string; dry_run: boolean; error?: string }> {
     const page = await this.getPage();
+    let oldText: string | null = null;
     try {
       await this.safeGoto(page, `https://yandex.ru/sprav/${this.orgId}/p/edit/reviews/`);
       await page.waitForTimeout(2500);
@@ -1235,17 +1251,73 @@ export class YandexBusinessClient {
         console.log(`  ⏩ DRY RUN: editReply(${reviewIndex}) would replace with "${newText.slice(0, 60)}..."`);
         return { ok: true, old_text: '(not probed in dry-run)', new_text: newText, dry_run: true };
       }
-      const oldText = await this.getReplyText(reviewIndex);
-      if (oldText === null) {
-        return { ok: false, old_text: null, new_text: newText, dry_run: false, error: 'No existing reply or textarea value did not populate' };
-      }
+      // Read old text inline (no separate getReplyText call — that would close our page)
       const card = page.locator('.Review').nth(reviewIndex);
       await card.scrollIntoViewIfNeeded();
+      const savedText = await card.locator('.BusinessResponseSaved-ResponseTextContent').first().textContent().catch(() => null);
+      oldText = savedText?.trim() || null;
+      if (oldText === null) {
+        return { ok: false, old_text: null, new_text: newText, dry_run: false, error: 'No existing reply (no .BusinessResponseSaved-ResponseTextContent)' };
+      }
+      // Open kebab menu → click "Редактировать" to enter edit mode
+      // Kebab parent is hidden via aria-hidden="true" + display:none until hover.
+      // Force-show via JS (headless hover doesn't trigger CSS :hover state reliably).
+      const kebabShown = await card.evaluate((c) => {
+        const wrappers = c.querySelectorAll('[aria-hidden="true"]');
+        wrappers.forEach(w => { w.removeAttribute('aria-hidden'); });
+        const kebab = c.querySelector('.KebabPopupMenu');
+        if (!kebab) return false;
+        // Unhide ancestors up to .Review
+        let el: HTMLElement | null = kebab as HTMLElement;
+        while (el && !el.classList.contains('Review')) {
+          el.style.display = '';
+          el.style.visibility = 'visible';
+          el.style.opacity = '1';
+          el = el.parentElement;
+        }
+        return true;
+      });
+      if (kebabShown) {
+        await page.waitForTimeout(300);
+        const kebab = card.locator('.KebabPopupMenu').first();
+        await kebab.click({ force: true }); // parent .Review intercepts pointer events
+        await page.waitForTimeout(800);
+        // Yandex renders menu in a teleport/portal that often ends up off-viewport.
+        // Bypass Playwright's viewport check via direct JS click on the menu item.
+        const clicked = await page.evaluate(() => {
+          const items = Array.from(document.querySelectorAll('.KebabPopupMenu-MenuItem'));
+          const edit = items.find(i => /Изменить|Редактировать/i.test(i.textContent || ''));
+          if (!edit) return false;
+          // Show it (Yandex may style it display:none in teleported portal)
+          let el: HTMLElement | null = edit as HTMLElement;
+          while (el && el !== document.body) {
+            if (getComputedStyle(el).display === 'none') el.style.display = '';
+            if (getComputedStyle(el).visibility === 'hidden') el.style.visibility = 'visible';
+            el = el.parentElement;
+          }
+          edit.click();
+          return true;
+        });
+        if (clicked) await page.waitForTimeout(1500);
+      }
       const textarea = card.locator('.BusinessResponse .BusinessResponseDraft-Textarea textarea, .BusinessResponse textarea').first();
+      if (await textarea.count() === 0) {
+        return { ok: false, old_text: oldText, new_text: newText, dry_run: false, error: 'Composer did not open after kebab → Edit' };
+      }
       await textarea.click();
-      await textarea.fill(newText);
+      // Clear existing text via real key events (Ctrl+A → Delete) before typing.
+      // fill('') would bypass key events that Yandex needs to enable SendButton.
+      await page.keyboard.press('ControlOrMeta+a');
+      await page.keyboard.press('Delete');
+      await page.waitForTimeout(200);
+      // pressSequentially fires real key events (required for Yandex to enable SendButton)
+      await textarea.pressSequentially(newText, { delay: 15 });
       await page.waitForTimeout(500);
       const sendBtn = card.locator('.BusinessResponseDraft-SendButton').first();
+      const isDisabled = await sendBtn.evaluate((b: HTMLButtonElement) => b.disabled || b.classList.contains('ya-business-yabs-button_disabled'));
+      if (isDisabled) {
+        return { ok: false, old_text: oldText, new_text: newText, dry_run: false, error: 'SendButton still disabled after typing' };
+      }
       await this.dispatchClick(page, sendBtn);
       await page.waitForTimeout(2000);
       return { ok: true, old_text: oldText, new_text: newText, dry_run: false };
